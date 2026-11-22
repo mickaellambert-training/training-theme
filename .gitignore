@@ -1,0 +1,10 @@
+*.gem
+.bundle
+.jekyll-cache
+.sass-cache
+_site
+Gemfile.lock
+
+.idea
+.vscode
+.DS_Store

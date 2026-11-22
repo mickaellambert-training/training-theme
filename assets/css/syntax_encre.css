@@ -1,0 +1,13 @@
+/* Coloration du code : style Encre du Design System */
+.highlight { color: #E9ECF2; }
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .cs, .highlight .cp, .highlight .ch, .highlight .cd { color: #9AA3B5; font-style: italic; }
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kr, .highlight .kc, .highlight .kp, .highlight .kt, .highlight .o, .highlight .ow, .highlight .nt { color: #F08A66; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .se, .highlight .sh, .highlight .si, .highlight .sx, .highlight .sr, .highlight .ss, .highlight .dl { color: #8CC7E0; }
+.highlight .nf, .highlight .fm, .highlight .na, .highlight .nc, .highlight .nd, .highlight .ne, .highlight .nb, .highlight .bp { color: #C3A6E0; }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .mo, .highlight .il { color: #F2A541; }
+.highlight .nv, .highlight .vi, .highlight .vg, .highlight .vc, .highlight .n, .highlight .nx, .highlight .p { color: #E9ECF2; }
+.highlight .gi { color: #A8E6BF; background-color: #1F4A3A; }
+.highlight .gd { color: #F5B5B5; background-color: #4A2533; }
+.highlight .err { color: #F5B5B5; background: transparent; }
+.highlight .lineno, .highlight .gl { color: #7E88A0; }
+.highlight .hll { background-color: #2B3756; }
