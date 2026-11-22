@@ -4,7 +4,6 @@ description: Example pair layout without table of content
 type: 'Ciber theme'
 layout: tic-tac
 show_toc: false
-style: ciber
 ---
 
 # Content starts here with a `<H1>`

@@ -1,29 +1,17 @@
 ---
-style: wild
-title: Workshops jekyll theme
+title: Workshops theme
 type: Documentation
 ---
 
-# Workshops jekyll theme
+# Workshops theme
 
-[⬅  Version FR](./README-FR)
-
-[Jekyll](https://jekyllrb.com/) is a static site engine integrated into [Github pages](https://pages.github.com/). In
-particular, it enables markdown files to be generated and formatted in HTML. This theme, in the Wild colors, is a
-suggested layout for the markdown format teaching aids used during training sessions.
-
-<div class="alert-info">
-  <a href="https://drive.google.com/file/d/1wTnb3jhB-_6bm47ShN8S-l2Pih0OmYC7/view?usp=drive_link" target="_blank"><i class="bi bi-play-circle-fill"></i> Watch the video demo</a>.
-</div>
-
-[Read CHANGELOG](./CHANGELOG)
+The Jekyll theme of my workshops. Write a workshop in Markdown in the `README.md` of a GitHub repository, add one line of configuration, and GitHub Pages publishes it as a clean web page: table of contents, code highlighting, info and warning boxes, `git clone` button.
 
 ## How it works
 
-Create your content (workshop, support, dojo, etc.) on a Git repository as you probably already do.
-Write your instructions in the **README.md** file, using the hierarchy of `<h1>`, `<h2>`, `<h3>`,... headings to
-structure your document.
-Publish on Github pages using this theme from the [Wild Code School](https://www.wildcodeschool.com/) graphic charter.
+- Create your workshop (exercise, dojo, live coding notes...) in a Git repository.
+- Write the instructions in **README.md**, using `<h1>`, `<h2>`, `<h3>`... headings to structure the document.
+- Point the repository to this theme and publish it on GitHub Pages.
 
 ## Installation
 
@@ -31,10 +19,10 @@ Installation is performed using a `_config.yml` file, to be placed at the root o
 the code below:
 
 ```yml
-remote_theme: WildCodeSchool/workshops-jekyll-theme
+remote_theme: mickaellambert-training/workshops-theme
 ```
 
-And that's it! The `workshops-jekyll-theme` is now defined for use when you publish your project via Github pages (see
+And that's it! The `workshops-theme` is now defined for use when you publish your project via Github pages (see
 the [deploy](#deploy) section).
 
 You can also download this <a href="./config-sample.yml" download="_config.yml">_config.yml</a> file, already set up with
@@ -46,7 +34,6 @@ Below is a list of variables that can be added to the `_config.yml` file if you 
 
 | Variable        |  Type  |  Default   | Description                                                                                                                                                            |
 |-----------------|:------:|:----------:|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **style**       | string |   _dev_    | Indicate the dominant color of the page.<br/> Possible values: _dev_, _data_, _ciber_, _design_ and _wild_. The themes use the colors associated with each curriculum. |
 | **title**       | string |    none    | Title displayed in the `<header>` section of the page.                                                                                                                 |
 | **description** | string |    none    | Text displayed under the `<header>` section title                                                                                                                      |
 | **type**        | string | _Workshop_ | Short text displayed under the `<header>` section (logo line).                                                                                                         |
@@ -70,12 +57,11 @@ description: A special description
 ### Example
 
 ```yaml
-remote_theme: WildCodeSchool/workshops-jekyll-theme
+remote_theme: mickaellambert-training/workshops-theme
 
-style: data
 title: Basic workshop
-description: Default tempate with cover image
-type: Data theme
+description: Default template with cover image
+type: Workshop
 main_image: https://cdn.pixabay.com/photo/2020/08/09/14/25/business-5475661_1280.jpg
 show_clone: true
 ```
@@ -251,11 +237,11 @@ The page will be accessible a few moments later at `https://<account_name>.githu
 
 Each update to the _main_ branch will automatically trigger a new deployment to be followed via the **Action** tab.
 ![](images/github-action.png)
-More information on [Github pages](https://docs.github.com/fr/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow).
+More information on [Github pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow).
 
 ## Test locally
 To test locally your contents before deploy, you must [install Jekyll](https://jekyllrb.com/docs/installation/#guides) on your laptop.  
-When it's done, add this <a href="./sample-gemfile" download="Gemfile">Gemfile</a> file at the root of your foler and run the following command:
+When it's done, add this <a href="./sample-gemfile" download="Gemfile">Gemfile</a> file at the root of your folder and run the following command:
 
 ```bash
 bundle install
@@ -278,11 +264,13 @@ _site
 
 ## Demo
 
-Various configuration examples and styles with fake content.
+Configuration examples and styles with placeholder content.
 
-- <a href="./examples/workshop-default-dev" target="_blank">Basic workshop</a> (with clone button / Dev)
-- <a href="./examples/configuration-data" target="_blank">Basic workshop</a> (with cover image / Data)
-- <a href="./examples/tic-tac-ciber" target="_blank">Chip and Dale workshop</a> (no table of content / Ciber)
-- <a href="./examples/tic-tac-design" target="_blank">Chip and Dale workshop</a> (with table of content / Design)
+- <a href="./examples/workshop-default-dev" target="_blank">Basic workshop</a> (with clone button)
+- <a href="./examples/configuration-data" target="_blank">Basic workshop</a> (with cover image)
+- <a href="./examples/tic-tac-ciber" target="_blank">Pair workshop, tic-tac layout</a> (no table of contents)
+- <a href="./examples/tic-tac-design" target="_blank">Pair workshop, tic-tac layout</a> (with table of contents)
 
+## License
 
+MIT. See [LICENSE.txt](./LICENSE.txt).

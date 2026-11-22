@@ -2,7 +2,6 @@
 title: Workshop title
 description: Short description
 show_clone: true
-style: dev
 ---
 
 # README.md starts here

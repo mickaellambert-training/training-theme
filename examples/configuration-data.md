@@ -1,5 +1,4 @@
 ---
-style: data
 title: Basic workshop
 description: Default tempate with cover image
 type: Data theme
@@ -30,9 +29,8 @@ Some text…
 
 `_config.yml`
 ```yaml
-remote_theme: WildCodeSchool/workshops-jekyll-theme
+remote_theme: mickaellambert-training/workshops-theme
 
-style: data
 title: Basic workshop
 description: Default tempate with cover image
 type: Data theme

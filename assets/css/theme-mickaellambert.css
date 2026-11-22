@@ -13,8 +13,10 @@
     --main-color-200: #F1EADF;
     --main-color-inverse: #FFFFFF;
 
-    --main-color-banner: #1F2A44;
-    --main-color-banner-inverse: #FAF7F2;
+    --main-color-header: #1F2A44;
+    --main-color-header-inverse: #FAF7F2;
+    --main-color-banner: #FFFFFF;
+    --main-color-banner-inverse: #1F2A44;
     --main-color-navbar: transparent;
     --main-color-navbar-inverse: #1F2A44;
 

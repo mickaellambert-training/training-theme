@@ -1,5 +1,4 @@
 ---
-style: design
 title: Tic & Tac workshop
 description: Example pair layout with table of content
 type: 'Design theme'

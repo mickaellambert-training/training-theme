@@ -23,8 +23,9 @@ body > header {
         ;
     }
     margin: 0 calc(var(--spacing) * -1);
-    background-color: var(--main-color);
-    color: var(--main-color-inverse);
+    background-color: var(--main-color-header, var(--main-color));
+    color: var(--main-color-header-inverse, var(--main-color-inverse));
+    border-bottom: 4px solid var(--main-color);
     box-shadow: var(--box-shadow);
     text-align: center;
     > div {
