@@ -23,6 +23,8 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .quest svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .quest code { font-family: var(--f-code); font-size: .86em; background: var(--creme-fonce); color: var(--orange-fonce); border: 1px solid var(--ligne); border-radius: 4px; padding: 1px 6px; }
 .quest pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+/* Pas de ligatures dans le code : un débutant doit voir => et non ⇒, pour pouvoir le recopier. */
+.quest code, .quest pre, .quest textarea, .q-code, .q-play__console { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 
 .skip-link { position: absolute; left: -9999px; top: 8px; background: var(--creme); color: var(--encre); padding: 8px 12px; z-index: 10; }
 .skip-link:focus { left: 8px; }
@@ -174,7 +176,7 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .q-quiz fieldset { border: 0; margin: 0 0 32px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .q-quiz legend { font-family: var(--f-titre); font-weight: 500; font-size: 28px; line-height: 1.25; margin-bottom: 20px; padding: 0; }
 .q-quiz label { display: flex; gap: 14px; align-items: center; padding: 14px 18px; border: 1px solid var(--ligne); border-radius: 10px; background: #FFFFFF; cursor: pointer; font-size: 17px; }
-.q-quiz input { width: 20px; height: 20px; accent-color: var(--encre); flex: none; }
+.q-quiz input { width: 20px; height: 20px; accent-color: var(--encre); flex: none; cursor: pointer; }
 .q-quiz label.is-right { border: 2px solid var(--vert-texte); background: var(--vert-fond); }
 .q-quiz label.is-wrong { border: 2px solid var(--erreur-texte); background: #F6D9D6; }
 .q-quiz .q-verdict { font-weight: 700; margin-left: 8px; }
@@ -197,13 +199,16 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .q-mission__head h2::before { content: none !important; }
 .q-mission__head p { margin: 0; font-size: 18px; color: var(--code-texte); }
 .q-mission__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ligne); font-size: 14px; }
-.q-mission__steps li { padding: 14px 6px; color: var(--legende); display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center; }
-.q-mission__steps li.is-current { border-bottom: 3px solid var(--orange); font-weight: 700; color: var(--encre); }
+.q-mission__steps li { display: flex; }
+.quest .q-mission__steps a { flex: 1; padding: 14px 6px; color: var(--legende); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center; border-bottom: 3px solid transparent; margin-bottom: -1px; min-height: 48px; }
+.quest .q-mission__steps a:hover { color: var(--encre); background: var(--creme); }
+.quest .q-mission__steps a[aria-current="step"] { border-bottom-color: var(--orange); font-weight: 700; color: var(--encre); }
+.q-mission__body > div { scroll-margin-top: 24px; }
 .q-mission__body { padding: 28px 36px; display: flex; flex-direction: column; gap: 28px; font-size: 17px; }
 .q-mission__body h3 { margin: 0 0 10px; font-size: 17px; }
 .q-mission__criteria { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .q-mission__criteria label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-.q-mission__criteria input { width: 22px; height: 22px; accent-color: var(--orange); margin-top: 3px; flex: none; }
+.q-mission__criteria input { width: 22px; height: 22px; accent-color: var(--orange); margin-top: 3px; flex: none; cursor: pointer; }
 .q-mission__submit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid var(--ligne); }
 .q-mission__submit p { margin: 0; font-size: 15px; color: var(--encre-douce); max-width: 340px; }
 

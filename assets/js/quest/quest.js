@@ -129,20 +129,20 @@ const handlers = {
     const { data } = fields(text, ['title', 'context', 'deliverable']);
     const criteria = [...text.matchAll(/^\s*-\s+(.+)$/gm)].map((m) => m[1]);
     const validation = main.dataset.validation;
-    const steps = [['book', 'Comprendre'], ['code', 'Coder'], ['checks', 'Vérifier']];
-    if (validation === 'trainer') steps.push(['send', 'Rendre']);
+    const steps = [['book', 'Comprendre', 'mission-understand'], ['code', 'Coder', 'mission-code'], ['checks', 'Vérifier', 'mission-check']];
+    if (validation === 'trainer') steps.push(['send', 'Rendre', 'mission-submit']);
     const formUrl = main.dataset.formUrl;
     const session = new URLSearchParams(location.search).get(main.dataset.sessionParam || 'session') || '';
     const submitUrl = formUrl ? `${formUrl}?quest_id=${encodeURIComponent(main.dataset.questId || '')}&deliverable=${encodeURIComponent(main.dataset.deliverable || '')}&session=${encodeURIComponent(session)}` : '#';
     return `<section class="q-mission" id="ta-mission" aria-labelledby="mission-title">
-      <div class="q-mission__head"><p class="q-label">${icon('target')}TA MISSION</p>
+      <div class="q-mission__head" id="mission-understand"><p class="q-label">${icon('target')}TA MISSION</p>
         <h2 id="mission-title" class="no-number">${inline(data.title || 'Ta mission')}</h2>${data.context ? `<p>${inline(data.context)}</p>` : ''}</div>
       <ol class="q-mission__steps" aria-label="Étapes de la mission" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr))">
-        ${steps.map(([ic, label], i) => `<li${i === 0 ? ' class="is-current"' : ''}>${icon(ic)}${i + 1}. ${label}</li>`).join('')}</ol>
+        ${steps.map(([ic, label, target], i) => `<li><a href="#${target}"${i === 0 ? ' aria-current="step"' : ''}>${icon(ic)}${i + 1}. ${label}</a></li>`).join('')}</ol>
       <div class="q-mission__body">
-        ${data.deliverable ? `<div><h3>Ce que tu dois produire</h3><p>${inline(data.deliverable)}</p></div>` : ''}
-        ${criteria.length ? `<div><h3>Critères de validation</h3><ul class="q-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox">${inline(c)}</label></li>`).join('')}</ul></div>` : ''}
-        ${validation === 'trainer' ? `<div class="q-mission__submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
+        ${data.deliverable ? `<div id="mission-code"><h3>Ce que tu dois produire</h3><p>${inline(data.deliverable)}</p></div>` : ''}
+        ${criteria.length ? `<div id="mission-check"><h3>Critères de validation</h3><ul class="q-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox">${inline(c)}</label></li>`).join('')}</ul></div>` : ''}
+        ${validation === 'trainer' ? `<div class="q-mission__submit" id="mission-submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
           <a class="q-btn q-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre ma quête${icon('arrow')}</a></div>` : ''}
       </div></section>`;
   },
@@ -303,6 +303,24 @@ function selectTab(tab) {
     document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
   }
 }
+
+// Étapes de la mission : un clic mène à la partie concernée ; cocher les critères fait avancer l'étape.
+const setStep = (mission, id) => mission.querySelectorAll('.q-mission__steps a').forEach((a) => {
+  if (a.hash === `#${id}`) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+});
+document.addEventListener('click', (e) => {
+  const step = e.target.closest('.q-mission__steps a');
+  if (step) setStep(step.closest('.q-mission'), step.hash.slice(1));
+});
+document.addEventListener('change', (e) => {
+  const box = e.target.closest('.q-mission__criteria input');
+  if (!box) return;
+  const mission = box.closest('.q-mission');
+  const boxes = [...mission.querySelectorAll('.q-mission__criteria input')];
+  const done = boxes.filter((b) => b.checked).length;
+  const hasSubmit = !!mission.querySelector('#mission-submit');
+  setStep(mission, done === boxes.length && hasSubmit ? 'mission-submit' : done > 0 ? 'mission-check' : 'mission-code');
+});
 
 document.addEventListener('change', (e) => {
   const radio = e.target.closest('.q-quiz input[type="radio"]');
