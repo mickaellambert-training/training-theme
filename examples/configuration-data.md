@@ -29,7 +29,7 @@ Some text…
 
 `_config.yml`
 ```yaml
-remote_theme: mickaellambert-training/workshops-theme
+remote_theme: mickaellambert-training/training-theme
 
 title: Basic workshop
 description: Default tempate with cover image

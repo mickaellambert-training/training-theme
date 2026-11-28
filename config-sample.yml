@@ -1,4 +1,4 @@
-remote_theme: mickaellambert-training/workshops-theme
+remote_theme: mickaellambert-training/training-theme
 
 # disable the jekyll-titles-from-headings plugin, 
 # so first h1 will not be used as prior title of you page

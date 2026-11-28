@@ -19,10 +19,10 @@ Installation is performed using a `_config.yml` file, to be placed at the root o
 the code below:
 
 ```yml
-remote_theme: mickaellambert-training/workshops-theme
+remote_theme: mickaellambert-training/training-theme
 ```
 
-And that's it! The `workshops-theme` is now defined for use when you publish your project via Github pages (see
+And that's it! The `training-theme` is now defined for use when you publish your project via Github pages (see
 the [deploy](#deploy) section).
 
 You can also download this <a href="./config-sample.yml" download="_config.yml">_config.yml</a> file, already set up with
@@ -57,7 +57,7 @@ description: A special description
 ### Example
 
 ```yaml
-remote_theme: mickaellambert-training/workshops-theme
+remote_theme: mickaellambert-training/training-theme
 
 title: Basic workshop
 description: Default template with cover image
