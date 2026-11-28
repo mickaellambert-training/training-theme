@@ -26,7 +26,7 @@
   </div>
 
   <dl class="quest-facts">
-    {% if page.duration %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Durée</dt><dd>{{ page.duration | replace: 'h', ' h' }} environ</dd>{% endif %}
+    {% if page.duration %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Durée</dt><dd>{{ page.duration | replace: 'min', ' min' | replace: 'h', ' h' }} environ</dd>{% endif %}
     {% if page.level %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8"/></svg>Niveau</dt><dd>{{ level_label }}</dd>{% endif %}
     <dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Validation</dt>
     <dd>{% if page.validation == 'trainer' %}Corrigée par ton formateur{% else %}En autonomie{% endif %}</dd>

@@ -90,9 +90,14 @@ function codeBox(code, { lang = '', file = '', highlight = '', html = null, term
     <pre><code>${body}</code></pre></div>`;
 }
 
-// Tous les blocs ```xxx rendus par kramdown : <div class="language-xxx highlighter-rouge">.
-const blocks = () => [...main.querySelectorAll('div[class*="language-"]')].filter((d) => !d.closest('.q-code, .q-play, .q-hints'));
-const langOf = (div) => (div.className.match(/language-([\w-]+)/) || [])[1] || '';
+// Tous les blocs ```xxx rendus par kramdown, sous deux formes :
+// - langage connu de Rouge : <div class="language-xxx highlighter-rouge">…</div> (attributs {: …} sur le div) ;
+// - langage inconnu (quote, note, quiz…) : <pre><code class="language-xxx">…</code></pre> (attributs sur le pre).
+const BLOCK = 'div[class*="language-"], pre:has(> code[class*="language-"])';
+const blocks = () => [...main.querySelectorAll(BLOCK)]
+  .filter((d) => !d.closest('.q-code, .q-play, .q-hints') && !(d.tagName === 'PRE' && d.closest('div[class*="language-"]')));
+const langOf = (b) => ((b.className + ' ' + (b.querySelector('code')?.className || '')).match(/language-([\w-]+)/) || [])[1] || '';
+const isBlock = (e) => !!e && e.matches(BLOCK) && !e.closest('.q-code');
 const rawOf = (div) => (div.querySelector('code')?.textContent ?? '').replace(/\n$/, '');
 const htmlOf = (div) => (div.querySelector('code')?.innerHTML ?? '').replace(/\n$/, '');
 
@@ -186,8 +191,8 @@ function playground(div) {
 
 if (main) {
   // Erreur fréquente : un bloc {: .bad} suivi d'un bloc {: .good}.
-  for (const bad of main.querySelectorAll('div.bad[class*="language-"]')) {
-    const good = bad.nextElementSibling?.matches('div.good[class*="language-"]') ? bad.nextElementSibling : null;
+  for (const bad of blocks().filter((b) => b.classList.contains('bad'))) {
+    const good = isBlock(bad.nextElementSibling) && bad.nextElementSibling.classList.contains('good') ? bad.nextElementSibling : null;
     const lang = langOf(bad);
     const wrap = el(`<div class="q-mistake"></div>`);
     wrap.innerHTML = `<div><div class="q-mistake__head q-mistake__head--bad">${icon('x')}Ne fais pas</div>${codeBox(rawOf(bad), { lang, html: htmlOf(bad) })}</div>`
@@ -199,7 +204,7 @@ if (main) {
   }
 
   // Onglets : blocs de code successifs portant un attribut tab="…".
-  for (const first of main.querySelectorAll('div[tab]')) {
+  for (const first of blocks().filter((b) => b.hasAttribute('tab'))) {
     if (!first.isConnected || first.previousElementSibling?.hasAttribute('tab')) continue;
     const group = [first]; let n = first.nextElementSibling;
     while (n && n.hasAttribute('tab')) { group.push(n); n = n.nextElementSibling; }
