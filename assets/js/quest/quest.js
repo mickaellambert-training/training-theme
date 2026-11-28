@@ -164,8 +164,11 @@ const handlers = {
   },
 };
 
-// Bac à sable : JavaScript exécuté dans une iframe isolée ; autres langages en attente de leur moteur.
-// Syntaxe : ```playground, puis {: runtime="python"} si ce n'est pas du JS ; une ligne repo: ouvre un projet StackBlitz.
+// Bac à sable : JavaScript dans une iframe isolée, Python (Pyodide) et SQL (sql.js) dans un worker.
+// Syntaxe : ```playground, puis {: runtime="python"} ou {: runtime="sql"} si ce n'est pas du JS ; une ligne repo: ouvre un projet StackBlitz.
+// Une ligne --- sépare le code de départ (exécuté avant, affiché en lecture seule) du code de l'apprenant.
+const RUNTIMES = ['js', 'python', 'sql'];
+const SETUP_LABEL = { js: 'Code préparé pour toi', python: 'Code préparé pour toi', sql: 'La base de départ' };
 function playground(div) {
   const { data, body } = fields(rawOf(div), ['instructions', 'repo']);
   const lang = data.repo ? 'stackblitz' : (div.getAttribute('runtime') || 'js');
@@ -174,11 +177,15 @@ function playground(div) {
     return `<section class="q-play" aria-label="Projet à ouvrir"><div class="q-play__head"><p class="q-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
       <div class="q-play__actions"><a class="q-btn q-btn--dark" href="https://stackblitz.com/github/${escapeHtml(repo)}" target="_blank" rel="noopener">Ouvrir le projet dans StackBlitz</a></div></section>`;
   }
-  const runnable = lang === 'js';
+  const runnable = RUNTIMES.includes(lang);
+  const parts = body.split(/^---$/m);
+  const setup = parts.length > 1 ? parts[0].trim() : '';
+  const code = parts.length > 1 ? parts.slice(1).join('---').trim() : body;
   return `<section class="q-play" data-lang="${lang}" aria-label="Bac à sable">
     <div class="q-play__head"><p class="q-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
+    ${setup ? `<details class="q-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang] || SETUP_LABEL.js}</span></summary><pre><code>${escapeHtml(setup)}</code></pre></details>` : ''}
     <div class="q-play__body">
-      <textarea spellcheck="false" aria-label="Code à modifier">${escapeHtml(body)}</textarea>
+      <textarea spellcheck="false" aria-label="Code à modifier">${escapeHtml(code)}</textarea>
       <div class="q-play__console" role="log" aria-live="polite" aria-label="Console"><span class="q-label">CONSOLE</span></div>
     </div>
     <div class="q-play__actions">${runnable
@@ -281,7 +288,7 @@ document.addEventListener('click', (e) => {
     else window.open(fig.dataset.url, '_blank', 'noopener');
   }
   const run = e.target.closest('[data-run]');
-  if (run) runJs(run.closest('.q-play'));
+  if (run) { const p = run.closest('.q-play'); if (p.dataset.lang === 'js') runJs(p); else runInWorker(p); }
   const reset = e.target.closest('[data-reset]');
   if (reset) { const p = reset.closest('.q-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; clearConsole(p); }
   const tab = e.target.closest('[role="tab"]');
@@ -348,7 +355,7 @@ function runJs(p) {
     out.insertAdjacentHTML('beforeend', `<span class="${ev.data.error ? 'err' : 'out'}">${escapeHtml(ev.data.text)}</span>`);
   };
   window.addEventListener('message', listener);
-  const code = JSON.stringify(p.querySelector('textarea').value);
+  const code = JSON.stringify(`${setupOf(p)}\n${p.querySelector('textarea').value}`);
   frame.srcdoc = `<script>
     const send = (text, error) => parent.postMessage({ id: ${JSON.stringify(id)}, text, error }, '*');
     const fmt = (v) => typeof v === 'string' ? v : (() => { try { return JSON.stringify(v); } catch { return String(v); } })();
@@ -359,6 +366,67 @@ function runJs(p) {
   <\/script>`;
   document.body.append(frame);
 }
+
+const setupOf = (p) => p.querySelector('.q-play__setup code')?.textContent ?? '';
+const print = (p, cls, text) => p.querySelector('.q-play__console').insertAdjacentHTML('beforeend', `<span class="${cls}">${escapeHtml(text)}</span>`);
+
+// Python et SQL : un worker par langage, créé au premier clic et gardé pour la page.
+// Le moteur se télécharge une seule fois (le navigateur le garde ensuite en cache).
+const WORKERS = {
+  python: { file: 'python.js', type: 'module', loading: 'Chargement de Python, une seule fois (environ 10 Mo)…' },
+  sql: { file: 'sql.js', type: 'classic', loading: 'Chargement de SQLite, une seule fois…' },
+};
+const running = {};
+const TIME_LIMIT = 10000;
+
+function workerFor(lang) {
+  const conf = WORKERS[lang];
+  if (!conf.worker) {
+    const url = new URL(`./workers/${conf.file}`, import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    conf.worker = new Worker(url, { type: conf.type });
+    conf.ready = false;
+    conf.worker.onmessage = ({ data }) => running[lang]?.(data);
+    conf.worker.onerror = () => {
+      conf.worker.terminate(); conf.worker = null;
+      running[lang]?.({ type: 'err', text: `Impossible de charger le moteur ${lang}. Vérifie ta connexion, puis réessaie.` });
+      running[lang]?.({ type: 'done' });
+    };
+  }
+  return conf;
+}
+
+function runInWorker(p) {
+  const lang = p.dataset.lang;
+  const button = p.querySelector('[data-run]');
+  clearConsole(p);
+  const conf = workerFor(lang);
+  if (!conf.ready) print(p, 'info', conf.loading);
+  button.disabled = true;
+  const id = Math.random().toString(36).slice(2);
+  let timer = null;
+  const stop = () => { clearTimeout(timer); delete running[lang]; button.disabled = false; };
+  const startTimer = () => {
+    timer = setTimeout(() => {
+      conf.worker.terminate(); conf.worker = null;
+      print(p, 'err', `Arrêté au bout de ${TIME_LIMIT / 1000} secondes : une boucle qui ne se termine jamais ?`);
+      stop();
+    }, TIME_LIMIT);
+  };
+  running[lang] = (data) => {
+    if (data.id && data.id !== id) return;
+    if (data.type === 'ready') { if (!conf.ready) { conf.ready = true; p.querySelector('.q-play__console .info')?.remove(); } startTimer(); }
+    else if (data.type === 'out' || data.type === 'err') print(p, data.type, data.text);
+    else if (data.type === 'table') p.querySelector('.q-play__console').insertAdjacentHTML('beforeend', tableHtml(data));
+    else if (data.type === 'done') stop();
+  };
+  conf.worker.postMessage({ id, setup: setupOf(p), code: p.querySelector('textarea').value });
+}
+
+const tableHtml = ({ columns, rows }) => `<div class="q-play__table"><table>
+  <thead><tr>${columns.map((c) => `<th scope="col">${escapeHtml(String(c))}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map((r) => `<tr>${r.map((v) => `<td>${v === null ? '<i>NULL</i>' : escapeHtml(String(v))}</td>`).join('')}</tr>`).join('')}</tbody>
+</table><span class="q-label">${rows.length} ligne(s)</span></div>`;
 
 // Impression : ouvrir indices et solution, puis les refermer.
 let openedForPrint = [];

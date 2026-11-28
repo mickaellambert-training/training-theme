@@ -268,7 +268,7 @@ Site config: `quest_form_url` is the URL of the submission form (Tally). The but
 | Warning | ` ```warning ` |
 | Tip | ` ```tip ` |
 | Common mistake | Two code blocks: the first followed by `{: .bad}`, the second by `{: .good}`. The paragraph just before explains the mistake. |
-| Playground | ` ```playground ` with a line `instructions: …` and the starting code. JS runs in the page. Other runtimes: `{: runtime="python"}` (coming soon). A full project: a line `repo: owner/name` opens it in StackBlitz. |
+| Playground | ` ```playground ` with a line `instructions: …` and the starting code. JS runs in a sandboxed iframe. Python and SQL: add `{: runtime="python"}` or `{: runtime="sql"}`; they run in a Web Worker with Pyodide and sql.js, downloaded from jsDelivr on the first click. A line `---` splits the setup code (run first, shown read-only, e.g. the tables of a SQL exercise) from the learner's code. Runs stop after 10 seconds. A full project: a line `repo: owner/name` opens it in StackBlitz. |
 | Hints and solution | Consecutive ` ```hint ` blocks (numbered automatically), then ` ````solution ` (four backticks, so it can hold code). |
 | Quiz | ` ```quiz `: `?` question, `[x]` right answer, `[ ]` wrong answer, `>` explanation. Several questions in one block. |
 | Video | ` ```video ` with `url:`, `title:`, `duration:` (YouTube loads only on click, from youtube-nocookie.com). |

@@ -111,11 +111,26 @@ sayHello();
 ```
 
 ```playground
-instructions: Écris une fonction qui renvoie le carré d'un nombre.
+instructions: Écris une fonction qui renvoie le carré d'un nombre, puis affiche le carré de 7.
 def square(n):
     return n * n
+
+print(square(7))
 ```
 {: runtime="python"}
+
+```playground
+instructions: Affiche les apprenants de la session de Bordeaux, du plus jeune au plus âgé.
+CREATE TABLE learners (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, city TEXT);
+INSERT INTO learners (name, age, city) VALUES
+  ('Inès', 27, 'Bordeaux'), ('Hugo', 34, 'Paris'), ('Malik', 22, 'Bordeaux'), ('Léa', 41, 'Bordeaux');
+---
+SELECT name, age
+FROM learners
+WHERE city = 'Bordeaux'
+ORDER BY age;
+```
+{: runtime="sql"}
 
 ```playground
 instructions: Ouvre le projet complet et lance npm run dev.

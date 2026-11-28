@@ -153,6 +153,21 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .q-play__console .q-label { color: var(--code-commentaire); letter-spacing: .1em; font-weight: 400; }
 .q-play__console .out::before { content: "› "; color: var(--jaune); }
 .q-play__console .err { color: var(--code-retrait-texte); }
+.q-play__console .err { white-space: pre-wrap; }
+.q-play__console .out { white-space: pre-wrap; }
+.q-play__console .info { color: var(--code-commentaire); font-style: italic; }
+.q-play__table { display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
+.q-play__table table { border-collapse: collapse; font-size: 13px; }
+.q-play__table th, .q-play__table td { padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .15); text-align: left; white-space: nowrap; }
+.q-play__table th { color: var(--jaune); font-weight: 700; }
+.q-play__table i { color: var(--code-commentaire); }
+.q-play__setup { border-bottom: 1px solid var(--ligne); }
+.q-play__setup summary { display: flex; align-items: center; gap: 8px; padding: 10px 16px; cursor: pointer; font-size: 15px; color: var(--encre-douce); list-style: none; }
+.q-play__setup summary::-webkit-details-marker { display: none; }
+.q-play__setup summary svg { width: 16px; height: 16px; transition: transform .2s; }
+.q-play__setup[open] summary svg { transform: rotate(90deg); }
+.q-play__setup pre { margin: 0; padding: 12px 16px; background: var(--creme); font-family: var(--f-code); font-size: 14px; line-height: 1.6; overflow-x: auto; }
+.q-btn:disabled { opacity: .5; cursor: progress; }
 .q-play__actions { display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--ligne); flex-wrap: wrap; }
 .q-btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 700; min-height: 44px; cursor: pointer; text-decoration: none; }
 .q-btn--dark { background: var(--encre); color: var(--creme); border: 0; }
