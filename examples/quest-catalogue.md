@@ -1,0 +1,174 @@
+---
+layout: quest
+id: catalogue-components
+title: "Le catalogue des composants, ou *tout ce qu'une quête sait faire*"
+hook: "Cette quête de démonstration montre chaque composant du thème. Elle sert de référence pour écrire une quête et de test pour le thème."
+category: javascript
+tags: [fonctions, demo]
+level: beginner
+duration: 30min
+objectives:
+  - Voir chaque composant rendu
+  - Copier la bonne syntaxe
+prerequisites: [js-variables, js-conditions]
+resources:
+  - { title: "MDN : les fonctions", url: "https://developer.mozilla.org/fr/docs/Web/JavaScript/Guide/Functions", type: doc }
+  - { title: "javascript.info : fonctions fléchées", url: "https://fr.javascript.info/arrow-functions-basics", type: article }
+validation: trainer
+deliverable: repo
+language: fr
+---
+
+## Pourquoi des fonctions
+{: .no-number}
+
+Un titre de niveau 2 ouvre une section numérotée. Celui-ci ne l'est pas grâce à la ligne `{: .no-number}` placée juste en dessous.
+
+```quote
+Ne te répète pas.
+caption: Le principe DRY, *Don't Repeat Yourself*
+```
+
+## Le code
+
+Un bloc de code classique, avec son nom de fichier et une ligne surlignée (attributs sur la ligne qui suit le bloc) :
+
+```js
+function sayHello() {
+  console.log("Bonjour !");
+}
+
+sayHello();
+```
+{: file="hello.js" highlight="5"}
+
+```note
+Une fonction déclarée avec `function` peut être appelée avant d'être écrite dans le fichier.
+```
+
+Des onglets : plusieurs blocs de code qui se suivent, chacun avec `tab` :
+
+```js
+function sayHello(name) {
+  console.log(`Bonjour ${name} !`);
+}
+```
+{: tab="Avec paramètre"}
+
+```js
+function sayHello(name = "World") {
+  console.log(`Bonjour ${name} !`);
+}
+```
+{: tab="Valeur par défaut"}
+
+Un terminal :
+
+```terminal
+$ node hello.js
+Bonjour !
+```
+
+![Schéma : le paramètre name reçoit l'argument Bob](https://placehold.co/660x200/E7DFD2/1F2A44?text=Schema "Le paramètre reçoit l'argument au moment de l'appel.")
+
+## Les encadrés
+
+```warning
+Un nom de paramètre doit dire ce qu'il contient. `x` ou `data` ne disent rien ; `firstName` se comprend tout de suite.
+```
+
+```tip
+Sans accolades après la flèche, la valeur est renvoyée toute seule : pas besoin d'écrire `return`.
+```
+
+```fun-fact
+Le mot « paramètre » vient du grec *para*, à côté, et *metron*, mesure.
+```
+
+Écrire du code après `return` : il ne sera jamais exécuté.
+
+```js
+return a + b;
+console.log(a + b);
+```
+{: .bad}
+
+```js
+console.log(a + b);
+return a + b;
+```
+{: .good}
+
+## À toi de jouer
+
+```playground
+instructions: Change le message, puis appelle la fonction deux fois.
+function sayHello() {
+  console.log("Bonjour !");
+}
+
+sayHello();
+```
+
+```playground
+instructions: Écris une fonction qui renvoie le carré d'un nombre.
+def square(n):
+    return n * n
+```
+{: runtime="python"}
+
+```playground
+instructions: Ouvre le projet complet et lance npm run dev.
+repo: mickaellambert-training/workshop-html-css-basics
+```
+
+## Indices et solution
+
+Transforme `sayHello` en fonction fléchée.
+
+```hint
+Par quoi remplacer le mot-clé `function` ?
+```
+
+```hint
+Entre les parenthèses des paramètres et le corps de la fonction : `(name) => …`
+```
+
+````solution
+```js
+const sayHello = (name) => `Bonjour ${name}`;
+```
+````
+
+## La vidéo
+
+```video
+url: https://www.youtube.com/watch?v=N8ap4k_1QEQ
+title: Les fonctions expliquées pas à pas
+duration: 12:30
+```
+
+## Vérifie tes acquis
+
+```quiz
+? Que renvoie une fonction sans `return` ?
+[ ] null
+[x] `undefined`
+[ ] Une erreur
+> Sans `return`, JavaScript renvoie `undefined` par défaut.
+
+? Comment appelle-t-on la valeur passée à une fonction ?
+[x] Un argument
+[ ] Un paramètre
+> Le paramètre est le nom de la boîte, l'argument ce que tu mets dedans.
+```
+
+```mission
+title: Le convertisseur de températures
+context: Une station météo t'envoie ses relevés en Celsius, mais son appli américaine attend des Fahrenheit.
+deliverable: Un dépôt GitHub avec un fichier `converter.js` qui contient `toFahrenheit` et `toCelsius`.
+criteria:
+- Les deux fonctions sont fléchées.
+- Chacune a un paramètre avec une valeur par défaut.
+- Elles renvoient le résultat avec `return`, sans rien afficher.
+```

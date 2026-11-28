@@ -1,0 +1,37 @@
+{% comment %}
+  Ouverture de la quête : position dans la série, titre (*mot* en orange), accroche, fiche.
+{% endcomment %}
+{% assign series_pages = site.pages | where: "series", page.series | sort: "order" %}
+{% assign series_total = series_pages | size %}
+{% assign levels = "beginner:Débutant,intermediate:Intermédiaire,advanced:Avancé" | split: "," %}
+{% assign level_label = page.level %}
+{% for l in levels %}{% assign kv = l | split: ":" %}{% if kv[0] == page.level %}{% assign level_label = kv[1] %}{% endif %}{% endfor %}
+{% assign deliverables = "repo:Un lien GitHub,url:Un lien,text:Un texte,image:Une image,file:Un fichier" | split: "," %}
+{% assign deliverable_label = page.deliverable %}
+{% for d in deliverables %}{% assign kv = d | split: ":" %}{% if kv[0] == page.deliverable %}{% assign deliverable_label = kv[1] %}{% endif %}{% endfor %}
+
+<section class="quest-opening">
+  <div class="quest-opening__main">
+    {% if page.series and series_total > 1 %}
+    <p class="quest-kicker">
+      QUÊTE {{ page.order | prepend: '0' | slice: -2, 2 }} / {{ series_total | prepend: '0' | slice: -2, 2 }}
+      <span class="quest-progress" role="img" aria-label="Position dans la série : {{ page.order }} sur {{ series_total }}">
+        {% for p in series_pages %}<span class="{% if p.order < page.order %}is-done{% elsif p.order == page.order %}is-current{% endif %}"></span>{% endfor %}
+      </span>
+    </p>
+    {% endif %}
+    {% assign title_parts = page.title | split: '*' %}
+    <h1 class="quest-title">{% for part in title_parts %}{% assign mod = forloop.index0 | modulo: 2 %}{% if mod == 1 %}<em>{{ part }}</em>{% else %}{{ part }}{% endif %}{% endfor %}</h1>
+    {% if page.hook %}<p class="quest-hook">{{ page.hook }}</p>{% endif %}
+  </div>
+
+  <dl class="quest-facts">
+    {% if page.duration %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Durée</dt><dd>{{ page.duration | replace: 'h', ' h' }} environ</dd>{% endif %}
+    {% if page.level %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8"/></svg>Niveau</dt><dd>{{ level_label }}</dd>{% endif %}
+    <dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Validation</dt>
+    <dd>{% if page.validation == 'trainer' %}Corrigée par ton formateur{% else %}En autonomie{% endif %}</dd>
+    {% if page.validation == 'trainer' %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Tu rendras</dt><dd>{{ deliverable_label }}</dd>{% endif %}
+    {% if page.tags %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></svg>Tags</dt>
+    <dd class="quest-tags">{% for t in page.tags %}<a href="{{ '/' | relative_url }}?tag={{ t | url_encode }}">{{ t }}</a>{% endfor %}</dd>{% endif %}
+  </dl>
+</section>

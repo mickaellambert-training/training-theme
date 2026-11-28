@@ -1,0 +1,343 @@
+// Composants des quêtes : transforme les blocs ```nom rendus par kramdown en composants.
+// Syntaxe de référence : section « Les quêtes » du Design System et README du thème.
+// GitHub Pages n'autorise pas de plugin Jekyll personnalisé : tout se fait ici, côté navigateur.
+
+const main = document.querySelector('.quest-content');
+
+// ---------- Outils ----------
+
+const ICONS = {
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  warning: '<path d="M12 9v4M12 17h.01"/><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>',
+  bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+  terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  bug: '<path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+  checks: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+};
+const icon = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+
+const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Markdown en ligne minimal pour le texte des composants : `code`, **gras**, *italique*, [lien](url).
+const inline = (text) => {
+  const codes = [];
+  let s = escapeHtml(text).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+       .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+};
+
+// Paragraphes et blocs de code imbriqués (```lang ... ```) dans le texte d'un composant.
+const blockText = (text) => {
+  const out = [];
+  const parts = text.split(/^```(\w*)\s*$/m);
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 1) {
+      const code = parts[i + 1] ?? '';
+      out.push(codeBox(code.replace(/^\n/, '').replace(/\n$/, ''), { lang: parts[i] }));
+      i++;
+    } else {
+      parts[i].split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+        .forEach((p) => out.push(`<p>${inline(p).replace(/\n/g, '<br>')}</p>`));
+    }
+  }
+  return out.join('');
+};
+
+// Lignes « clé: valeur » d'un bloc (seulement pour les clés attendues) ; toutes les autres lignes forment le corps.
+const fields = (text, keys) => {
+  const data = {}; const body = [];
+  for (const line of text.split('\n')) {
+    const m = line.match(/^([a-z][\w-]*):\s?(.*)$/);
+    if (m && keys.includes(m[1])) data[m[1]] = m[2].trim();
+    else body.push(line);
+  }
+  return { data, body: body.join('\n').trim() };
+};
+
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+
+// Un bloc de code au style Encre, avec numéros de ligne, ligne surlignée et nom de fichier.
+function codeBox(code, { lang = '', file = '', highlight = '', html = null, terminal = false } = {}) {
+  const hl = new Set(String(highlight).split(',').flatMap((r) => {
+    const [a, b] = r.split('-').map(Number); return b ? Array.from({ length: b - a + 1 }, (_, k) => a + k) : [a];
+  }));
+  const lines = (html ?? escapeHtml(code)).split('\n');
+  const body = lines.map((l, i) => {
+    if (terminal) {
+      const raw = code.split('\n')[i] ?? '';
+      const cls = raw.startsWith('$') ? 'prompt-line' : 'output';
+      const inner = raw.startsWith('$') ? `<span class="prompt">$</span>${escapeHtml(raw.slice(1))}` : escapeHtml(raw);
+      return `<span class="line ${cls}">${inner}</span>`;
+    }
+    return `<span class="line${hl.has(i + 1) ? ' is-hl' : ''}" data-n="${i + 1}">${l || ' '}</span>`;
+  }).join('');
+  const title = terminal ? 'Terminal' : (file || lang);
+  return `<div class="q-code${terminal ? ' q-code--terminal' : ''}" data-lang="${escapeHtml(lang)}">
+    <div class="q-code__bar"><span>${escapeHtml(title)}</span><button type="button" class="q-copy">Copier</button></div>
+    <pre><code>${body}</code></pre></div>`;
+}
+
+// Tous les blocs ```xxx rendus par kramdown : <div class="language-xxx highlighter-rouge">.
+const blocks = () => [...main.querySelectorAll('div[class*="language-"]')].filter((d) => !d.closest('.q-code, .q-play, .q-hints'));
+const langOf = (div) => (div.className.match(/language-([\w-]+)/) || [])[1] || '';
+const rawOf = (div) => (div.querySelector('code')?.textContent ?? '').replace(/\n$/, '');
+const htmlOf = (div) => (div.querySelector('code')?.innerHTML ?? '').replace(/\n$/, '');
+
+// ---------- Composants ----------
+
+const handlers = {
+  quote(div) {
+    const { data, body } = fields(rawOf(div), ['caption']);
+    return `<figure class="q-quote"><blockquote>${inline(body)}</blockquote>${data.caption ? `<figcaption>${inline(data.caption)}</figcaption>` : ''}</figure>`;
+  },
+  note: (div) => `<aside class="q-side" aria-label="À savoir"><p class="q-label">${icon('info')}À SAVOIR</p>${blockText(rawOf(div))}</aside>`,
+  'fun-fact': (div) => `<aside class="q-side q-side--fun" aria-label="Le savais-tu ?"><p class="q-label">${icon('sparkles')}LE SAVAIS-TU ?</p>${blockText(rawOf(div))}</aside>`,
+  warning: (div) => `<aside class="q-warning" aria-label="Attention"><span class="q-tab">${icon('warning')}ATTENTION</span>${blockText(rawOf(div))}</aside>`,
+  tip: (div) => `<aside class="q-tip" aria-label="Astuce"><span class="q-tip__icon">${icon('bulb')}</span><div><p class="q-label">ASTUCE</p>${blockText(rawOf(div))}</div></aside>`,
+  terminal: (div) => codeBox(rawOf(div), { terminal: true }),
+  video(div) {
+    const { data } = fields(rawOf(div), ['url', 'title', 'duration']);
+    const yt = (data.url || '').match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+    const title = escapeHtml(data.title || 'Vidéo');
+    return `<figure class="q-video" data-video="${yt ? yt[1] : ''}" data-url="${escapeHtml(data.url || '')}">
+      <div class="q-video__frame">
+        <button type="button" class="q-video__play" aria-label="Lire la vidéo : ${title}">${icon('play')}</button>
+        <span class="q-video__title">${title}</span>${data.duration ? `<span class="q-video__duration">${escapeHtml(data.duration)}</span>` : ''}
+      </div>
+      <figcaption><a href="${escapeHtml(data.url || '#')}">Voir la vidéo sur son site</a></figcaption></figure>`;
+  },
+  mission(div) {
+    const text = rawOf(div);
+    const { data } = fields(text, ['title', 'context', 'deliverable']);
+    const criteria = [...text.matchAll(/^\s*-\s+(.+)$/gm)].map((m) => m[1]);
+    const validation = main.dataset.validation;
+    const steps = [['book', 'Comprendre'], ['code', 'Coder'], ['checks', 'Vérifier']];
+    if (validation === 'trainer') steps.push(['send', 'Rendre']);
+    const formUrl = main.dataset.formUrl;
+    const session = new URLSearchParams(location.search).get(main.dataset.sessionParam || 'session') || '';
+    const submitUrl = formUrl ? `${formUrl}?quest_id=${encodeURIComponent(main.dataset.questId || '')}&deliverable=${encodeURIComponent(main.dataset.deliverable || '')}&session=${encodeURIComponent(session)}` : '#';
+    return `<section class="q-mission" id="ta-mission" aria-labelledby="mission-title">
+      <div class="q-mission__head"><p class="q-label">${icon('target')}TA MISSION</p>
+        <h2 id="mission-title" class="no-number">${inline(data.title || 'Ta mission')}</h2>${data.context ? `<p>${inline(data.context)}</p>` : ''}</div>
+      <ol class="q-mission__steps" aria-label="Étapes de la mission" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr))">
+        ${steps.map(([ic, label], i) => `<li${i === 0 ? ' class="is-current"' : ''}>${icon(ic)}${i + 1}. ${label}</li>`).join('')}</ol>
+      <div class="q-mission__body">
+        ${data.deliverable ? `<div><h3>Ce que tu dois produire</h3><p>${inline(data.deliverable)}</p></div>` : ''}
+        ${criteria.length ? `<div><h3>Critères de validation</h3><ul class="q-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox">${inline(c)}</label></li>`).join('')}</ul></div>` : ''}
+        ${validation === 'trainer' ? `<div class="q-mission__submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
+          <a class="q-btn q-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre ma quête${icon('arrow')}</a></div>` : ''}
+      </div></section>`;
+  },
+  quiz(div) {
+    const text = rawOf(div);
+    const qs = []; let cur = null;
+    for (const line of text.split('\n')) {
+      const t = line.trim(); if (!t) continue;
+      if (t.startsWith('?')) { cur = { q: t.slice(1).trim(), a: [], explain: '' }; qs.push(cur); }
+      else if (cur && /^\[(x| )\]/i.test(t)) cur.a.push({ ok: /^\[x\]/i.test(t), text: t.slice(3).trim() });
+      else if (cur && t.startsWith('>')) cur.explain += (cur.explain ? ' ' : '') + t.slice(1).trim();
+    }
+    const uid = Math.random().toString(36).slice(2, 8);
+    return `<section class="q-quiz" aria-label="Vérifie tes acquis">${qs.map((q, i) => `
+      <fieldset data-explain="${escapeHtml(q.explain)}"><p class="q-label">${icon('help')}VÉRIFIE TES ACQUIS · ${i + 1} / ${qs.length}</p>
+        <legend>${inline(q.q)}</legend>
+        ${q.a.map((a) => `<label data-ok="${a.ok}"><input type="radio" name="q-${uid}-${i}"><span>${inline(a.text)}</span></label>`).join('')}
+        <p class="q-explain" aria-live="polite"></p></fieldset>`).join('')}</section>`;
+  },
+};
+
+// Bac à sable : JavaScript exécuté dans une iframe isolée ; autres langages en attente de leur moteur.
+// Syntaxe : ```playground, puis {: runtime="python"} si ce n'est pas du JS ; une ligne repo: ouvre un projet StackBlitz.
+function playground(div) {
+  const { data, body } = fields(rawOf(div), ['instructions', 'repo']);
+  const lang = data.repo ? 'stackblitz' : (div.getAttribute('runtime') || 'js');
+  if (lang === 'stackblitz') {
+    const repo = (data.repo || '').replace(/^https?:\/\/github\.com\//, '');
+    return `<section class="q-play" aria-label="Projet à ouvrir"><div class="q-play__head"><p class="q-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
+      <div class="q-play__actions"><a class="q-btn q-btn--dark" href="https://stackblitz.com/github/${escapeHtml(repo)}" target="_blank" rel="noopener">Ouvrir le projet dans StackBlitz</a></div></section>`;
+  }
+  const runnable = lang === 'js';
+  return `<section class="q-play" data-lang="${lang}" aria-label="Bac à sable">
+    <div class="q-play__head"><p class="q-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
+    <div class="q-play__body">
+      <textarea spellcheck="false" aria-label="Code à modifier">${escapeHtml(body)}</textarea>
+      <div class="q-play__console" role="log" aria-live="polite" aria-label="Console"><span class="q-label">CONSOLE</span></div>
+    </div>
+    <div class="q-play__actions">${runnable
+      ? `<button type="button" class="q-btn q-btn--dark" data-run>${icon('play')}Exécuter</button><button type="button" class="q-btn q-btn--ghost" data-reset>Réinitialiser</button>`
+      : `<span>Exécution ${escapeHtml(lang)} dans le navigateur : bientôt disponible.</span>`}</div>
+  </section>`;
+}
+
+// ---------- Transformation ----------
+
+if (main) {
+  // Erreur fréquente : un bloc {: .bad} suivi d'un bloc {: .good}.
+  for (const bad of main.querySelectorAll('div.bad[class*="language-"]')) {
+    const good = bad.nextElementSibling?.matches('div.good[class*="language-"]') ? bad.nextElementSibling : null;
+    const lang = langOf(bad);
+    const wrap = el(`<div class="q-mistake"></div>`);
+    wrap.innerHTML = `<div><div class="q-mistake__head q-mistake__head--bad">${icon('x')}Ne fais pas</div>${codeBox(rawOf(bad), { lang, html: htmlOf(bad) })}</div>`
+      + (good ? `<div><div class="q-mistake__head q-mistake__head--good">${icon('check')}Fais plutôt</div>${codeBox(rawOf(good), { lang, html: htmlOf(good) })}</div>` : '');
+    const label = el(`<p class="q-label" style="color:var(--erreur-texte)">${icon('bug')}ERREUR FRÉQUENTE</p>`);
+    const intro = bad.previousElementSibling;
+    (intro && intro.tagName === 'P' ? intro : bad).before(label);
+    bad.before(wrap); bad.remove(); good?.remove();
+  }
+
+  // Onglets : blocs de code successifs portant un attribut tab="…".
+  for (const first of main.querySelectorAll('div[tab]')) {
+    if (!first.isConnected || first.previousElementSibling?.hasAttribute('tab')) continue;
+    const group = [first]; let n = first.nextElementSibling;
+    while (n && n.hasAttribute('tab')) { group.push(n); n = n.nextElementSibling; }
+    const uid = Math.random().toString(36).slice(2, 8);
+    const tabs = el(`<div class="q-tabs"><div role="tablist" aria-label="Variantes"></div></div>`);
+    group.forEach((d, i) => {
+      const id = `tab-${uid}-${i}`;
+      tabs.firstElementChild.insertAdjacentHTML('beforeend', `<button role="tab" id="${id}" aria-controls="${id}-p" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${escapeHtml(d.getAttribute('tab'))}</button>`);
+      tabs.insertAdjacentHTML('beforeend', `<div role="tabpanel" id="${id}-p" aria-labelledby="${id}"${i ? ' hidden' : ''}>${codeBox(rawOf(d), { lang: langOf(d), file: d.getAttribute('file') || '', html: htmlOf(d) })}</div>`);
+    });
+    first.before(tabs); group.forEach((d) => d.remove());
+  }
+
+  // Indices et solution successifs : regroupés dans une même liste de dépliants.
+  for (const div of blocks()) {
+    const lang = langOf(div);
+    if (lang !== 'hint' && lang !== 'solution') continue;
+    if (!div.isConnected) continue;
+    let group = div.previousElementSibling?.classList.contains('q-hints') ? div.previousElementSibling : null;
+    if (!group) { group = el('<div class="q-hints"></div>'); div.before(group); }
+    const count = group.querySelectorAll('details:not(.q-solution)').length + 1;
+    const summary = lang === 'hint' ? `<b>Indice ${count}</b>` : '<b>Voir la solution</b>';
+    group.insertAdjacentHTML('beforeend', `<details${lang === 'solution' ? ' class="q-solution"' : ''}><summary>${icon('chevron')}<span>${summary}</span></summary><div>${blockText(rawOf(div))}</div></details>`);
+    div.remove();
+  }
+
+  // Les autres blocs.
+  for (const div of blocks()) {
+    const lang = langOf(div);
+    let html = null;
+    if (handlers[lang]) html = handlers[lang](div);
+    else if (lang === 'playground') html = playground(div);
+    else html = codeBox(rawOf(div), { lang, file: div.getAttribute('file') || '', highlight: div.getAttribute('highlight') || '', html: htmlOf(div) });
+    div.replaceWith(el(html));
+  }
+
+  // Images avec titre : figure et légende.
+  for (const img of main.querySelectorAll('p > img[title]:only-child')) {
+    const fig = el(`<figure><figcaption>${escapeHtml(img.title)}</figcaption></figure>`);
+    img.parentElement.replaceWith(fig); fig.prepend(img); img.removeAttribute('title');
+  }
+
+  // Sommaire : titres h2 (la mission en dernier, en orange).
+  const toc = document.querySelector('[data-toc]');
+  if (toc) {
+    let n = 0;
+    for (const h of main.querySelectorAll('h2')) {
+      if (!h.id) h.id = h.textContent.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+      const isMission = !!h.closest('.q-mission');
+      const numbered = !h.classList.contains('no-number') && !isMission;
+      if (numbered) n++;
+      toc.insertAdjacentHTML('beforeend', `<li><a href="#${h.id}"${isMission ? ' class="is-mission"' : ''}>${numbered ? `${n}. ` : ''}${escapeHtml(isMission ? 'Ta mission' : h.textContent.trim())}</a></li>`);
+    }
+    const links = [...toc.querySelectorAll('a')];
+    const spy = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) links.forEach((a) => a.setAttribute('aria-current', a.hash === `#${e.target.id}` ? 'true' : 'false'));
+    }, { rootMargin: '0px 0px -70% 0px' });
+    main.querySelectorAll('h2').forEach((h) => spy.observe(h));
+  }
+}
+
+// ---------- Interactions ----------
+
+document.addEventListener('click', (e) => {
+  const copy = e.target.closest('.q-copy');
+  if (copy) {
+    const text = [...copy.closest('.q-code').querySelectorAll('.line')].map((l) => l.textContent.replace(/^\$/, '').trim() === '' ? '' : l.textContent).join('\n');
+    navigator.clipboard?.writeText(text); copy.textContent = 'Copié'; setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
+  }
+  const play = e.target.closest('.q-video__play');
+  if (play) {
+    const fig = play.closest('.q-video');
+    if (fig.dataset.video) play.parentElement.insertAdjacentHTML('beforeend', `<iframe src="https://www.youtube-nocookie.com/embed/${fig.dataset.video}?autoplay=1" title="${escapeHtml(play.getAttribute('aria-label'))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`);
+    else window.open(fig.dataset.url, '_blank', 'noopener');
+  }
+  const run = e.target.closest('[data-run]');
+  if (run) runJs(run.closest('.q-play'));
+  const reset = e.target.closest('[data-reset]');
+  if (reset) { const p = reset.closest('.q-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; clearConsole(p); }
+  const tab = e.target.closest('[role="tab"]');
+  if (tab) selectTab(tab);
+});
+
+document.addEventListener('keydown', (e) => {
+  const tab = e.target.closest?.('[role="tab"]');
+  if (!tab || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const tabs = [...tab.parentElement.children];
+  const next = tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+  selectTab(next); next.focus();
+});
+
+function selectTab(tab) {
+  const list = tab.parentElement;
+  for (const t of list.children) {
+    const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  }
+}
+
+document.addEventListener('change', (e) => {
+  const radio = e.target.closest('.q-quiz input[type="radio"]');
+  if (!radio) return;
+  const fs = radio.closest('fieldset');
+  fs.querySelectorAll('label').forEach((l) => { l.classList.remove('is-right', 'is-wrong'); l.querySelector('.q-verdict')?.remove(); });
+  const label = radio.closest('label'); const ok = label.dataset.ok === 'true';
+  label.classList.add(ok ? 'is-right' : 'is-wrong');
+  label.insertAdjacentHTML('beforeend', `<b class="q-verdict">${ok ? 'Bonne réponse' : 'Pas tout à fait'}</b>`);
+  fs.querySelector('.q-explain').innerHTML = ok ? inline(fs.dataset.explain || '') : 'Relis la partie concernée et réessaie.';
+});
+
+const clearConsole = (p) => p.querySelectorAll('.q-play__console > :not(.q-label)').forEach((n) => n.remove());
+
+// Exécute le JavaScript dans une iframe isolée (sandbox), sans accès à la page.
+function runJs(p) {
+  clearConsole(p);
+  const out = p.querySelector('.q-play__console');
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-scripts'); frame.hidden = true;
+  const id = Math.random().toString(36).slice(2);
+  const listener = (ev) => {
+    if (ev.source !== frame.contentWindow || ev.data?.id !== id) return;
+    if (ev.data.done) { window.removeEventListener('message', listener); frame.remove(); return; }
+    out.insertAdjacentHTML('beforeend', `<span class="${ev.data.error ? 'err' : 'out'}">${escapeHtml(ev.data.text)}</span>`);
+  };
+  window.addEventListener('message', listener);
+  const code = JSON.stringify(p.querySelector('textarea').value);
+  frame.srcdoc = `<script>
+    const send = (text, error) => parent.postMessage({ id: ${JSON.stringify(id)}, text, error }, '*');
+    const fmt = (v) => typeof v === 'string' ? v : (() => { try { return JSON.stringify(v); } catch { return String(v); } })();
+    console.log = (...a) => send(a.map(fmt).join(' '));
+    console.error = (...a) => send(a.map(fmt).join(' '), true);
+    try { new Function(${code})(); } catch (e) { send(e.name + ' : ' + e.message, true); }
+    parent.postMessage({ id: ${JSON.stringify(id)}, done: true }, '*');
+  <\/script>`;
+  document.body.append(frame);
+}
+
+// Impression : ouvrir indices et solution, puis les refermer.
+let openedForPrint = [];
+window.addEventListener('beforeprint', () => { openedForPrint = [...document.querySelectorAll('details:not([open])')]; openedForPrint.forEach((d) => { d.open = true; }); });
+window.addEventListener('afterprint', () => openedForPrint.forEach((d) => { d.open = false; }));

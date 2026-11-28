@@ -5,7 +5,7 @@ type: Documentation
 
 # Workshops theme
 
-The Jekyll theme of my workshops. Write a workshop in Markdown in the `README.md` of a GitHub repository, add one line of configuration, and GitHub Pages publishes it as a clean web page: table of contents, code highlighting, info and warning boxes, `git clone` button.
+The Jekyll theme of my workshops and quests. Write a workshop in Markdown in the `README.md` of a GitHub repository, add one line of configuration, and GitHub Pages publishes it as a clean web page: table of contents, code highlighting, info and warning boxes, `git clone` button.
 
 ## How it works
 
@@ -227,6 +227,54 @@ console.log("Hello World !!!");
 For the two templates currently available (**default** and **tic-tac**), the table of content is generated from
 headings `<h1>`, `<h2>`, `<h3>`, and `<h4>` as long as the semantic hierarchy is respected (don't go directly from a `<h2>` to a `<h4>`, for example).  
 The content table can be disabled ([see Configuration](#configuration)). In all cases, it is not displayed in _mobile_ view.
+
+## Quests
+
+The theme has a second layout, `quest`, for self-paced exercises. A quest is one Markdown file with `layout: quest`. A full example using every component: [examples/quest-catalogue.md](./examples/quest-catalogue.md).
+
+GitHub Pages does not allow custom Jekyll plugins, so components are written as fenced code blocks and turned into components in the browser by `assets/js/quest/quest.js`. On GitHub itself (without the theme) they stay readable as plain code blocks. Options go on a kramdown attribute line right after the block, e.g. `{: file="hello.js"}`, because kramdown only reads one word after the backticks.
+
+### Front matter
+
+| Field | Example | Use |
+|---|---|---|
+| `id` | `js-functions` | Stable identifier, never changes (used by `prerequisites` and the submission form). |
+| `title` | `"Les fonctions, ou l'art de ne plus *te répéter*"` | `*…*` is shown in orange. |
+| `hook` | one sentence | Shown under the title. |
+| `category`, `tags` | `javascript`, `[fonctions, scope]` | Catalogue and search. |
+| `level` | `beginner` \| `intermediate` \| `advanced` | |
+| `duration` | `2h` | |
+| `series`, `order` | `js-basics`, `6` | "Quête 06 / 09", previous and next quest. |
+| `prerequisites` | `[js-variables]` | Quest ids, linked in the left rail. |
+| `objectives` | list | Left rail. |
+| `resources` | `{ title, url, type }` (`doc`, `article`, `video`, `tool`, `course`) | "Pour aller plus loin" box. |
+| `validation` | `self` \| `trainer` | `trainer` shows the "Rendre ma quête" button. |
+| `deliverable` | `repo` \| `url` \| `text` \| `image` \| `file` | Passed to the submission form. |
+| `language` | `fr` | |
+
+Site config: `quest_form_url` is the URL of the submission form (Tally). The button adds `quest_id`, `deliverable` and `session` (read from `?session=…` in the page URL).
+
+### Components
+
+| Component | Syntax |
+|---|---|
+| Numbered section | `## Title`; add `{: .no-number}` on the next line to skip the number. |
+| Code | ` ```js ` … ` ``` ` then `{: file="hello.js" highlight="5"}` (optional; ranges like `2-4,7`). |
+| Tabs | Consecutive code blocks, each followed by `{: tab="Label"}`. |
+| Terminal | ` ```terminal `: lines starting with `$` are commands, others are output. |
+| Image with caption | `![alt](image.png "Caption")` |
+| Key sentence | ` ```quote ` with the sentence, then a line `caption: …` |
+| Side note (margin) | ` ```note ` ("À savoir") or ` ```fun-fact ` ("Le savais-tu ?") |
+| Warning | ` ```warning ` |
+| Tip | ` ```tip ` |
+| Common mistake | Two code blocks: the first followed by `{: .bad}`, the second by `{: .good}`. The paragraph just before explains the mistake. |
+| Playground | ` ```playground ` with a line `instructions: …` and the starting code. JS runs in the page. Other runtimes: `{: runtime="python"}` (coming soon). A full project: a line `repo: owner/name` opens it in StackBlitz. |
+| Hints and solution | Consecutive ` ```hint ` blocks (numbered automatically), then ` ````solution ` (four backticks, so it can hold code). |
+| Quiz | ` ```quiz `: `?` question, `[x]` right answer, `[ ]` wrong answer, `>` explanation. Several questions in one block. |
+| Video | ` ```video ` with `url:`, `title:`, `duration:` (YouTube loads only on click, from youtube-nocookie.com). |
+| Mission | ` ```mission ` with `title:`, `context:`, `deliverable:`, `criteria:` then `- ` lines. Steps and the submit button come from the front matter. |
+
+Inline formatting inside components: `` `code` ``, `**bold**`, `*italic*`, `[link](https://…)`.
 
 ## Deploy
 

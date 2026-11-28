@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="{{ page.language | default: site.lang | default: 'fr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% assign plain_title = page.title | replace: '*', '' %}
+  <title>{{ plain_title }} | Mickaël Lambert</title>
+  <link rel="icon" href="{{ '/assets/images/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/quest.css?v=' | append: site.github.build_revision | relative_url }}">
+  <script src="{{ '/assets/js/quest/quest.js?v=' | append: site.github.build_revision | relative_url }}" type="module"></script>
+</head>
+<body class="quest">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% include quest/header.html %}
+  {% include quest/opening.html %}
+
+  <div class="quest-layout">
+    {% include quest/rail.html %}
+
+    <main id="contenu" class="quest-content"
+          data-quest-id="{{ page.id }}"
+          data-validation="{{ page.validation | default: 'self' }}"
+          data-deliverable="{{ page.deliverable | default: 'repo' }}"
+          data-session-param="session"
+          data-form-url="{{ site.quest_form_url }}">
+      {{ content }}
+      {% include quest/next.html %}
+    </main>
+  </div>
+
+  <footer class="quest-footer">Mickaël Lambert · Contenu sous licence CC BY 4.0</footer>
+</body>
+</html>
