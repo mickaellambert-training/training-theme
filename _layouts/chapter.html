@@ -33,6 +33,14 @@
     </main>
   </div>
 
+
+  {%- comment -%} Index des chapitres du site, pour le bloc ```chapters (cartes vers d'autres chapitres). {%- endcomment -%}
+  {%- assign all_chapters = site.pages | where_exp: "p", "p.id" -%}
+  <script type="application/json" id="chapter-index">{
+    {%- for p in all_chapters -%}
+    {{ p.id | jsonify }}:{"title":{{ p.title | jsonify }},"hook":{{ p.hook | jsonify }},"duration":{{ p.duration | jsonify }},"book":{{ p.book | jsonify }},"order":{{ p.order | jsonify }},"url":{{ p.url | relative_url | jsonify }}}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  }</script>
   <footer class="chapter-footer">Mickaël Lambert · Contenu sous licence CC BY 4.0</footer>
 </body>
 </html>

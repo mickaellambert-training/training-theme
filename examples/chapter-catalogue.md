@@ -155,6 +155,15 @@ const sayHello = (name) => `Bonjour ${name}`;
 ```
 ````
 
+## Les chapitres liés
+
+Un chapitre peut renvoyer vers d'autres chapitres au bon moment, sous forme de cartes : un identifiant par ligne, le titre en commentaire après `#`. Un identifiant inconnu s'affiche comme « Chapitre à venir ».
+
+```chapters
+catalogue-components   # ce chapitre, pour l'exemple
+html-introduction      # Introduction au HTML (à venir)
+```
+
 ## La vidéo
 
 ```video

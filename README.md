@@ -273,6 +273,7 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Quiz | ` ```quiz `: `?` question, `[x]` right answer, `[ ]` wrong answer, `>` explanation. Several questions in one block. |
 | Video | ` ```video ` with `url:`, `title:`, `duration:` (YouTube loads only on click, from youtube-nocookie.com). |
 | Mission | ` ```mission ` with `title:`, `context:`, `deliverable:`, `criteria:` then `- ` lines. Steps and the submit button come from the front matter. |
+| Chapter cards | ` ```chapters ` with one chapter `id` per line; anything after `#` is a comment (write the title there). Each card shows the book and position, duration, title and hook of the linked chapter, read from a JSON index of the site's chapters that the layout writes. An unknown id shows as "Chapitre à venir" (not a link). |
 
 Inline formatting inside components: `` `code` ``, `**bold**`, `*italic*`, `[link](https://…)`.
 

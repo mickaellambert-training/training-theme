@@ -24,6 +24,7 @@ const ICONS = {
   send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
   arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
 const icon = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24">${ICONS[name]}</svg>`;
 
@@ -104,6 +105,25 @@ const htmlOf = (div) => (div.querySelector('code')?.innerHTML ?? '').replace(/\n
 // ---------- Composants ----------
 
 const handlers = {
+  // Cartes vers d'autres chapitres : un id par ligne, tout ce qui suit # est un commentaire (le titre, pour s'y retrouver).
+  chapters(div) {
+    let index = {};
+    try { index = JSON.parse(document.getElementById('chapter-index')?.textContent || '{}'); } catch { index = {}; }
+    const ids = rawOf(div).split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean);
+    const total = (book) => Object.values(index).filter((c) => c.book === book).length;
+    const items = ids.map((id) => {
+      const c = index[id];
+      if (!c) return `<li class="is-missing"><span class="ch-chapters__card"><span class="ch-chapters__title">${escapeHtml(id)}</span><span class="ch-chapters__hook">Chapitre à venir</span></span></li>`;
+      const book = c.book ? `<span>${escapeHtml(String(c.book).replace(/-/g, ' '))}${c.order ? ` · ${String(c.order).padStart(2, '0')} / ${String(total(c.book)).padStart(2, '0')}` : ''}</span>` : '';
+      const duration = c.duration ? `<span>${icon('clock')}${escapeHtml(String(c.duration))}</span>` : '';
+      return `<li><a class="ch-chapters__card" href="${escapeHtml(c.url)}">
+        ${book || duration ? `<span class="ch-chapters__meta">${book}${duration}</span>` : ''}
+        <span class="ch-chapters__title">${inline(String(c.title || id))}</span>
+        ${c.hook ? `<span class="ch-chapters__hook">${inline(String(c.hook))}</span>` : ''}
+        <span class="ch-chapters__go">${icon('chevron')}</span></a></li>`;
+    }).join('');
+    return `<nav class="ch-chapters" aria-label="Chapitres pour t'aider"><p class="ch-label">${icon('book')}POUR T'AIDER</p><ul>${items}</ul></nav>`;
+  },
   quote(div) {
     const { data, body } = fields(rawOf(div), ['caption']);
     return `<figure class="ch-quote"><blockquote>${inline(body)}</blockquote>${data.caption ? `<figcaption>${inline(data.caption)}</figcaption>` : ''}</figure>`;

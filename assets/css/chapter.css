@@ -255,3 +255,22 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
   h2 { break-after: avoid; }
   .chapter-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: var(--encre-douce); }
 }
+
+/* Cartes vers d'autres chapitres (bloc ```chapters) : filets fins, pas de carte arrondie. */
+.ch-chapters { margin: 32px 0; }
+.ch-chapters .ch-label { color: var(--orange-texte); }
+.ch-chapters ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ligne); }
+.ch-chapters li { border-bottom: 1px solid var(--ligne); }
+.chapter .ch-chapters__card { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding: 14px 4px; min-height: 44px; color: var(--encre); text-decoration: none; }
+.ch-chapters__meta, .ch-chapters__title, .ch-chapters__hook { grid-column: 1; }
+.ch-chapters__meta { display: flex; gap: 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--legende); }
+.ch-chapters__meta span { display: inline-flex; align-items: center; gap: 6px; }
+.ch-chapters__meta svg { width: 14px; height: 14px; }
+.ch-chapters__title { font-family: var(--f-titre); font-weight: 500; font-size: 20px; line-height: 1.3; margin-top: 2px; }
+.ch-chapters__title em { font-style: normal; color: var(--orange); }
+.ch-chapters__hook { font-size: 15px; line-height: 1.5; color: var(--encre-douce); margin-top: 2px; }
+.ch-chapters__go { grid-column: 2; grid-row: 1 / span 3; align-self: center; color: var(--orange-texte); }
+.chapter a.ch-chapters__card:hover { background: var(--creme-fonce); }
+.chapter a.ch-chapters__card:hover .ch-chapters__title { text-decoration: underline; text-underline-offset: 3px; }
+.ch-chapters li.is-missing .ch-chapters__title { color: var(--legende); }
+@media print { .ch-chapters__go { display: none; } }
