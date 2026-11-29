@@ -1,0 +1,14 @@
+<header class="chapter-header">
+  <div class="chapter-header__inner">
+    <a class="chapter-brand" href="{{ '/' | relative_url }}">
+      <span class="chapter-brand__mark">m<span>/</span>l</span>
+      <span>Chapitres</span>
+    </a>
+    {% assign plain_title = page.title | replace: '*', '' %}
+    <nav class="chapter-breadcrumb" aria-label="Fil d'Ariane">
+      {% if page.category %}<a href="{{ '/' | relative_url }}#{{ page.category }}">{{ site.data.categories[page.category] | default: page.category }}</a><span aria-hidden="true">/</span>{% endif %}
+      <span aria-current="page">{{ plain_title }}</span>
+    </nav>
+    <a class="chapter-header__link" href="{{ '/' | relative_url }}">Catalogue</a>
+  </div>
+</header>

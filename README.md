@@ -5,7 +5,7 @@ type: Documentation
 
 # Workshops theme
 
-The Jekyll theme of my workshops and quests. Write a workshop in Markdown in the `README.md` of a GitHub repository, add one line of configuration, and GitHub Pages publishes it as a clean web page: table of contents, code highlighting, info and warning boxes, `git clone` button.
+The Jekyll theme of my workshops and chapters. Write a workshop in Markdown in the `README.md` of a GitHub repository, add one line of configuration, and GitHub Pages publishes it as a clean web page: table of contents, code highlighting, info and warning boxes, `git clone` button.
 
 ## How it works
 
@@ -228,11 +228,11 @@ For the two templates currently available (**default** and **tic-tac**), the tab
 headings `<h1>`, `<h2>`, `<h3>`, and `<h4>` as long as the semantic hierarchy is respected (don't go directly from a `<h2>` to a `<h4>`, for example).  
 The content table can be disabled ([see Configuration](#configuration)). In all cases, it is not displayed in _mobile_ view.
 
-## Quests
+## Chapters
 
-The theme has a second layout, `quest`, for self-paced exercises. A quest is one Markdown file with `layout: quest`. A full example using every component: [examples/quest-catalogue.md](./examples/quest-catalogue.md).
+The theme has a second layout, `chapter`, for self-paced exercises. A chapter is one Markdown file with `layout: chapter`. A full example using every component: [examples/chapter-catalogue.md](./examples/chapter-catalogue.md).
 
-GitHub Pages does not allow custom Jekyll plugins, so components are written as fenced code blocks and turned into components in the browser by `assets/js/quest/quest.js`. On GitHub itself (without the theme) they stay readable as plain code blocks. Options go on a kramdown attribute line right after the block, e.g. `{: file="hello.js"}`, because kramdown only reads one word after the backticks.
+GitHub Pages does not allow custom Jekyll plugins, so components are written as fenced code blocks and turned into components in the browser by `assets/js/chapter/chapter.js`. On GitHub itself (without the theme) they stay readable as plain code blocks. Options go on a kramdown attribute line right after the block, e.g. `{: file="hello.js"}`, because kramdown only reads one word after the backticks.
 
 ### Front matter
 
@@ -244,15 +244,15 @@ GitHub Pages does not allow custom Jekyll plugins, so components are written as 
 | `category`, `tags` | `javascript`, `[fonctions, scope]` | Catalogue and search. |
 | `level` | `beginner` \| `intermediate` \| `advanced` | |
 | `duration` | `2h` | |
-| `series`, `order` | `js-basics`, `6` | "Quête 06 / 09", previous and next quest. |
-| `prerequisites` | `[js-variables]` | Quest ids, linked in the left rail. |
+| `book`, `order` | `js-basics`, `6` | "Chapitre 06 / 09", previous and next chapter. |
+| `prerequisites` | `[js-variables]` | Chapter ids, linked in the left rail. |
 | `objectives` | list | Left rail. |
 | `resources` | `{ title, url, type }` (`doc`, `article`, `video`, `tool`, `course`) | "Pour aller plus loin" box. |
-| `validation` | `self` \| `trainer` | `trainer` shows the "Rendre ma quête" button. |
+| `validation` | `self` \| `trainer` | `trainer` shows the "Rendre mon chapitre" button. |
 | `deliverable` | `repo` \| `url` \| `text` \| `image` \| `file` | Passed to the submission form. |
 | `language` | `fr` | |
 
-Site config: `quest_form_url` is the URL of the submission form (Tally). The button adds `quest_id`, `deliverable` and `session` (read from `?session=…` in the page URL).
+Site config: `chapter_form_url` is the URL of the submission form (Tally). The button adds `chapter_id`, `deliverable` and `session` (read from `?session=…` in the page URL).
 
 ### Components
 

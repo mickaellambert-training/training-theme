@@ -1,8 +1,8 @@
-// Composants des quêtes : transforme les blocs ```nom rendus par kramdown en composants.
-// Syntaxe de référence : section « Les quêtes » du Design System et README du thème.
+// Composants des chapitres : transforme les blocs ```nom rendus par kramdown en composants.
+// Syntaxe de référence : section « Les chapitres » du Design System et README du thème.
 // GitHub Pages n'autorise pas de plugin Jekyll personnalisé : tout se fait ici, côté navigateur.
 
-const main = document.querySelector('.quest-content');
+const main = document.querySelector('.chapter-content');
 
 // ---------- Outils ----------
 
@@ -133,7 +133,7 @@ const handlers = {
     if (validation === 'trainer') steps.push(['send', 'Rendre', 'mission-submit']);
     const formUrl = main.dataset.formUrl;
     const session = new URLSearchParams(location.search).get(main.dataset.sessionParam || 'session') || '';
-    const submitUrl = formUrl ? `${formUrl}?quest_id=${encodeURIComponent(main.dataset.questId || '')}&deliverable=${encodeURIComponent(main.dataset.deliverable || '')}&session=${encodeURIComponent(session)}` : '#';
+    const submitUrl = formUrl ? `${formUrl}?chapter_id=${encodeURIComponent(main.dataset.chapterId || '')}&deliverable=${encodeURIComponent(main.dataset.deliverable || '')}&session=${encodeURIComponent(session)}` : '#';
     return `<section class="q-mission" id="ta-mission" aria-labelledby="mission-title">
       <div class="q-mission__head" id="mission-understand"><p class="q-label">${icon('target')}TA MISSION</p>
         <h2 id="mission-title" class="no-number">${inline(data.title || 'Ta mission')}</h2>${data.context ? `<p>${inline(data.context)}</p>` : ''}</div>
@@ -143,7 +143,7 @@ const handlers = {
         ${data.deliverable ? `<div id="mission-code"><h3>Ce que tu dois produire</h3><p>${inline(data.deliverable)}</p></div>` : ''}
         ${criteria.length ? `<div id="mission-check"><h3>Critères de validation</h3><ul class="q-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox">${inline(c)}</label></li>`).join('')}</ul></div>` : ''}
         ${validation === 'trainer' ? `<div class="q-mission__submit" id="mission-submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
-          <a class="q-btn q-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre ma quête${icon('arrow')}</a></div>` : ''}
+          <a class="q-btn q-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre mon chapitre${icon('arrow')}</a></div>` : ''}
       </div></section>`;
   },
   quiz(div) {

@@ -1,8 +1,8 @@
 ---
-layout: quest
+layout: chapter
 id: catalogue-components
-title: "Le catalogue des composants, ou *tout ce qu'une quête sait faire*"
-hook: "Cette quête de démonstration montre chaque composant du thème. Elle sert de référence pour écrire une quête et de test pour le thème."
+title: "Le catalogue des composants, ou *tout ce qu'un chapitre sait faire*"
+hook: "Ce chapitre de démonstration montre chaque composant du thème. Il sert de référence pour écrire un chapitre et de test pour le thème."
 category: javascript
 tags: [fonctions, demo]
 level: beginner

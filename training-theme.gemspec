@@ -6,7 +6,7 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Mickaël Lambert"]
   spec.email         = ["mickael.lambert2@gmail.com"]
 
-  spec.summary       = "Jekyll theme for my workshops and quests."
+  spec.summary       = "Jekyll theme for my workshops and chapters."
   spec.homepage      = "https://github.com/mickaellambert-training/training-theme"
   spec.license       = "MIT"
 

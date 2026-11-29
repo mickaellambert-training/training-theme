@@ -1,4 +1,4 @@
-/* Mise en page « quête » : tokens du Design System Mickaël Lambert (section « Les quêtes »). */
+/* Mise en page « chapitre » : tokens du Design System Mickaël Lambert (section « Les chapitres »). */
 :root {
   --creme: #FAF7F2; --creme-fonce: #F1EADF; --sable: #E7DFD2; --ligne: #DDD3C3;
   --encre: #1F2A44; --encre-douce: #4A5468; --legende: #6B6457;
@@ -16,78 +16,78 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body.quest { margin: 0; background: var(--creme); color: var(--encre); font-family: var(--f-texte); }
-.quest a { color: var(--orange-texte); text-underline-offset: 3px; }
-.quest a:hover { color: var(--orange-fonce); }
-.quest :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
-.quest svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.quest code { font-family: var(--f-code); font-size: .86em; background: var(--creme-fonce); color: var(--orange-fonce); border: 1px solid var(--ligne); border-radius: 4px; padding: 1px 6px; }
-.quest pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-family: var(--f-texte); }
+.chapter a { color: var(--orange-texte); text-underline-offset: 3px; }
+.chapter a:hover { color: var(--orange-fonce); }
+.chapter :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
+.chapter svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chapter code { font-family: var(--f-code); font-size: .86em; background: var(--creme-fonce); color: var(--orange-fonce); border: 1px solid var(--ligne); border-radius: 4px; padding: 1px 6px; }
+.chapter pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
 /* Pas de ligatures dans le code : un débutant doit voir => et non ⇒, pour pouvoir le recopier. */
-.quest code, .quest pre, .quest textarea, .q-code, .q-play__console { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.chapter code, .chapter pre, .chapter textarea, .q-code, .q-play__console { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 
 .skip-link { position: absolute; left: -9999px; top: 8px; background: var(--creme); color: var(--encre); padding: 8px 12px; z-index: 10; }
 .skip-link:focus { left: 8px; }
 
 /* Bandeau */
-.quest-header { background: var(--encre); color: var(--creme); border-bottom: 3px solid var(--orange); }
-.quest-header__inner { max-width: 1280px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.quest .quest-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--creme); font-size: 15px; }
-.quest-brand__mark { font-family: var(--f-titre); font-weight: 700; font-size: 20px; background: var(--creme); color: var(--encre); border-radius: 6px; padding: 1px 9px; }
-.quest-brand__mark span { color: var(--orange); }
-.quest-breadcrumb { font-size: 15px; color: var(--code-fichier); display: flex; gap: 8px; flex-wrap: wrap; }
-.quest .quest-breadcrumb a { color: var(--code-fichier); }
-.quest-breadcrumb [aria-current] { color: var(--creme); }
-.quest .quest-header__link { margin-left: auto; color: var(--creme); font-size: 15px; }
+.chapter-header { background: var(--encre); color: var(--creme); border-bottom: 3px solid var(--orange); }
+.chapter-header__inner { max-width: 1280px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.chapter .chapter-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--creme); font-size: 15px; }
+.chapter-brand__mark { font-family: var(--f-titre); font-weight: 700; font-size: 20px; background: var(--creme); color: var(--encre); border-radius: 6px; padding: 1px 9px; }
+.chapter-brand__mark span { color: var(--orange); }
+.chapter-breadcrumb { font-size: 15px; color: var(--code-fichier); display: flex; gap: 8px; flex-wrap: wrap; }
+.chapter .chapter-breadcrumb a { color: var(--code-fichier); }
+.chapter-breadcrumb [aria-current] { color: var(--creme); }
+.chapter .chapter-header__link { margin-left: auto; color: var(--creme); font-size: 15px; }
 
 /* Ouverture */
-.quest-opening { max-width: 1280px; margin: 0 auto; padding: 64px 32px 48px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; border-bottom: 1px solid var(--ligne); }
-.quest-opening__main { flex: 999 1 560px; min-width: 0; }
-.quest-kicker { margin: 0 0 20px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; letter-spacing: .18em; color: var(--orange-texte); }
-.quest-progress { display: inline-flex; gap: 5px; }
-.quest-progress span { width: 18px; height: 4px; border-radius: 2px; background: var(--ligne); }
-.quest-progress .is-done { background: var(--orange); }
-.quest-progress .is-current { width: 30px; background: var(--encre); }
-.quest-title { margin: 0; font-family: var(--f-titre); font-weight: 500; font-size: clamp(40px, 6vw, 64px); line-height: 1.02; letter-spacing: -.01em; max-width: 780px; }
-.quest-title em { font-style: normal; color: var(--orange); }
-.quest-hook { margin: 24px 0 0; font-size: 21px; line-height: 1.5; color: var(--encre-douce); max-width: 620px; }
-.quest-facts { flex: 1 1 260px; margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 16px; border-left: 1px solid var(--ligne); padding-left: 28px; }
-.quest-facts dt { color: var(--legende); display: flex; align-items: center; gap: 8px; }
-.quest-facts dt svg { color: var(--orange-texte); }
-.quest-facts dd { margin: 0; font-weight: 700; }
-.quest-tags { display: flex; gap: 10px; flex-wrap: wrap; font-weight: 400 !important; }
-.quest .quest-tags a { color: var(--bleu-texte); }
+.chapter-opening { max-width: 1280px; margin: 0 auto; padding: 64px 32px 48px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; border-bottom: 1px solid var(--ligne); }
+.chapter-opening__main { flex: 999 1 560px; min-width: 0; }
+.chapter-kicker { margin: 0 0 20px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; letter-spacing: .18em; color: var(--orange-texte); }
+.chapter-progress { display: inline-flex; gap: 5px; }
+.chapter-progress span { width: 18px; height: 4px; border-radius: 2px; background: var(--ligne); }
+.chapter-progress .is-done { background: var(--orange); }
+.chapter-progress .is-current { width: 30px; background: var(--encre); }
+.chapter-title { margin: 0; font-family: var(--f-titre); font-weight: 500; font-size: clamp(40px, 6vw, 64px); line-height: 1.02; letter-spacing: -.01em; max-width: 780px; }
+.chapter-title em { font-style: normal; color: var(--orange); }
+.chapter-hook { margin: 24px 0 0; font-size: 21px; line-height: 1.5; color: var(--encre-douce); max-width: 620px; }
+.chapter-facts { flex: 1 1 260px; margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 16px; border-left: 1px solid var(--ligne); padding-left: 28px; }
+.chapter-facts dt { color: var(--legende); display: flex; align-items: center; gap: 8px; }
+.chapter-facts dt svg { color: var(--orange-texte); }
+.chapter-facts dd { margin: 0; font-weight: 700; }
+.chapter-tags { display: flex; gap: 10px; flex-wrap: wrap; font-weight: 400 !important; }
+.chapter .chapter-tags a { color: var(--bleu-texte); }
 
 /* Mise en page */
-.quest-layout { max-width: 1280px; margin: 0 auto; padding: 56px 32px 96px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
-.quest-rail { flex: 1 1 220px; max-width: 250px; display: flex; flex-direction: column; gap: 36px; font-size: 15px; line-height: 1.45; position: sticky; top: 24px; }
+.chapter-layout { max-width: 1280px; margin: 0 auto; padding: 56px 32px 96px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
+.chapter-rail { flex: 1 1 220px; max-width: 250px; display: flex; flex-direction: column; gap: 36px; font-size: 15px; line-height: 1.45; position: sticky; top: 24px; }
 .rail-label { margin: 0 0 12px; font-size: 12px; font-weight: 500; letter-spacing: .18em; color: var(--legende); display: flex; align-items: center; gap: 8px; }
 .rail-label svg { width: 16px; height: 16px; }
-.quest-toc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.quest .quest-toc__list a { display: block; padding: 7px 12px; border-left: 2px solid var(--ligne); color: var(--encre-douce); text-decoration: none; }
-.quest .quest-toc__list a[aria-current="true"] { border-left-color: var(--orange); color: var(--encre); font-weight: 700; background: var(--creme-fonce); }
-.quest .quest-toc__list a.is-mission { color: var(--orange-texte); font-weight: 700; }
+.chapter-toc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.chapter .chapter-toc__list a { display: block; padding: 7px 12px; border-left: 2px solid var(--ligne); color: var(--encre-douce); text-decoration: none; }
+.chapter .chapter-toc__list a[aria-current="true"] { border-left-color: var(--orange); color: var(--encre); font-weight: 700; background: var(--creme-fonce); }
+.chapter .chapter-toc__list a.is-mission { color: var(--orange-texte); font-weight: 700; }
 .rail-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
 .rail-list--checks { list-style: none; padding: 0; }
 .rail-list--checks li { display: flex; gap: 10px; }
 .rail-list--checks li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 2px; background: no-repeat center / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23186B3B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
-.quest .rail-list--checks a { color: var(--encre); }
+.chapter .rail-list--checks a { color: var(--encre); }
 .rail-box { background: var(--creme-fonce); border-radius: 12px; padding: 20px; }
 .rail-resources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-.quest .rail-resources a { display: block; color: var(--encre); font-weight: 700; text-decoration: none; }
+.chapter .rail-resources a { display: block; color: var(--encre); font-weight: 700; text-decoration: none; }
 .rail-resources span { font-size: 13px; color: var(--legende); }
 
 /* Colonne de lecture et marge */
-.quest-content { flex: 999 1 600px; min-width: 0; max-width: 908px; font-size: 19px; line-height: 1.7; counter-reset: section; }
-.quest-content > * { max-width: 660px; }
-.quest-content p { margin: 0 0 20px; }
-.quest-content h2 { margin: 72px 0 24px; font-family: var(--f-titre); font-weight: 500; font-size: 34px; line-height: 1.15; display: flex; align-items: baseline; gap: 16px; }
-.quest-content > h2:first-child { margin-top: 0; }
-.quest-content h2:not(.no-number)::before { counter-increment: section; content: counter(section); font-weight: 700; font-size: 64px; line-height: 1; color: var(--orange); }
-.quest-content h3 { margin: 40px 0 12px; font-size: 21px; }
-.quest-content img { max-width: 100%; height: auto; border-radius: 4px; }
-.quest-content figure { margin: 32px 0; }
-.quest-content figcaption { margin-top: 10px; font-size: 15px; color: var(--legende); }
+.chapter-content { flex: 999 1 600px; min-width: 0; max-width: 908px; font-size: 19px; line-height: 1.7; counter-reset: section; }
+.chapter-content > * { max-width: 660px; }
+.chapter-content p { margin: 0 0 20px; }
+.chapter-content h2 { margin: 72px 0 24px; font-family: var(--f-titre); font-weight: 500; font-size: 34px; line-height: 1.15; display: flex; align-items: baseline; gap: 16px; }
+.chapter-content > h2:first-child { margin-top: 0; }
+.chapter-content h2:not(.no-number)::before { counter-increment: section; content: counter(section); font-weight: 700; font-size: 64px; line-height: 1; color: var(--orange); }
+.chapter-content h3 { margin: 40px 0 12px; font-size: 21px; }
+.chapter-content img { max-width: 100%; height: auto; border-radius: 4px; }
+.chapter-content figure { margin: 32px 0; }
+.chapter-content figcaption { margin-top: 10px; font-size: 15px; color: var(--legende); }
 
 /* Libellés de composants */
 .q-label { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; display: flex; align-items: center; gap: 8px; }
@@ -101,7 +101,7 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .q-side--fun { border-top-color: var(--legende); color: var(--encre-douce); }
 /* En grand écran, la colonne de contenu fait 908 px et le texte 660 px : la note flotte dans les 248 px restants. */
 @media (min-width: 1240px) {
-  .quest-content .q-side { float: right; clear: right; width: 200px; margin: 6px 0 24px 0; }
+  .chapter-content .q-side { float: right; clear: right; width: 200px; margin: 6px 0 24px 0; }
 }
 
 /* Attention */
@@ -172,8 +172,8 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .q-btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 700; min-height: 44px; cursor: pointer; text-decoration: none; }
 .q-btn--dark { background: var(--encre); color: var(--creme); border: 0; }
 .q-btn--ghost { background: none; border: 1px solid var(--ligne); color: var(--encre-douce); font-weight: 400; }
-.quest a.q-btn--submit { background: var(--orange-texte); color: #FFFFFF; font-size: 17px; border-radius: 10px; padding: 14px 26px; min-height: 48px; }
-.quest a.q-btn--submit:hover { background: var(--orange-fonce); color: #FFFFFF; }
+.chapter a.q-btn--submit { background: var(--orange-texte); color: #FFFFFF; font-size: 17px; border-radius: 10px; padding: 14px 26px; min-height: 48px; }
+.chapter a.q-btn--submit:hover { background: var(--orange-fonce); color: #FFFFFF; }
 
 /* Indices et solution */
 .q-hints { margin: 24px 0; border-top: 1px solid var(--ligne); }
@@ -215,9 +215,9 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .q-mission__head p { margin: 0; font-size: 18px; color: var(--code-texte); }
 .q-mission__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ligne); font-size: 14px; }
 .q-mission__steps li { display: flex; }
-.quest .q-mission__steps a { flex: 1; padding: 14px 6px; color: var(--legende); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center; border-bottom: 3px solid transparent; margin-bottom: -1px; min-height: 48px; }
-.quest .q-mission__steps a:hover { color: var(--encre); background: var(--creme); }
-.quest .q-mission__steps a[aria-current="step"] { border-bottom-color: var(--orange); font-weight: 700; color: var(--encre); }
+.chapter .q-mission__steps a { flex: 1; padding: 14px 6px; color: var(--legende); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center; border-bottom: 3px solid transparent; margin-bottom: -1px; min-height: 48px; }
+.chapter .q-mission__steps a:hover { color: var(--encre); background: var(--creme); }
+.chapter .q-mission__steps a[aria-current="step"] { border-bottom-color: var(--orange); font-weight: 700; color: var(--encre); }
 .q-mission__body > div { scroll-margin-top: 24px; }
 .q-mission__body { padding: 28px 36px; display: flex; flex-direction: column; gap: 28px; font-size: 17px; }
 .q-mission__body h3 { margin: 0 0 10px; font-size: 17px; }
@@ -228,17 +228,17 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 .q-mission__submit p { margin: 0; font-size: 15px; color: var(--encre-douce); max-width: 340px; }
 
 /* Et après ? */
-.quest-next { margin: 64px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.quest .quest-next a { display: block; text-decoration: none; color: var(--encre); border-top: 2px solid var(--ligne); padding-top: 14px; font-family: var(--f-titre); font-size: 22px; }
-.quest .quest-next a span { display: block; font-family: var(--f-texte); font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--legende); }
-.quest .quest-next__next { text-align: right; border-top-color: var(--orange) !important; }
-.quest .quest-next__next span { color: var(--orange-texte) !important; }
+.chapter-next { margin: 64px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.chapter .chapter-next a { display: block; text-decoration: none; color: var(--encre); border-top: 2px solid var(--ligne); padding-top: 14px; font-family: var(--f-titre); font-size: 22px; }
+.chapter .chapter-next a span { display: block; font-family: var(--f-texte); font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--legende); }
+.chapter .chapter-next__next { text-align: right; border-top-color: var(--orange) !important; }
+.chapter .chapter-next__next span { color: var(--orange-texte) !important; }
 
-.quest-footer { border-top: 1px solid var(--ligne); padding: 24px 32px; text-align: center; font-size: 14px; color: var(--legende); }
+.chapter-footer { border-top: 1px solid var(--ligne); padding: 24px 32px; text-align: center; font-size: 14px; color: var(--legende); }
 
 /* Petits écrans */
 @media (max-width: 900px) {
-  .quest-rail { position: static; max-width: none; }
+  .chapter-rail { position: static; max-width: none; }
   .q-mission__head, .q-mission__body { padding-left: 20px; padding-right: 20px; }
 }
 
@@ -246,12 +246,12 @@ body.quest { margin: 0; background: var(--creme); color: var(--encre); font-fami
 
 /* Impression */
 @media print {
-  .quest-header, .rail-nav, .q-play__actions, .q-tabs [role="tablist"], .skip-link, .q-video__play { display: none !important; }
-  body.quest, .q-play textarea { background: #FFFFFF; }
-  .quest-content { font-size: 12pt; max-width: none; }
-  .quest-content .q-side { float: none; width: auto; margin: 0 0 16px; }
+  .chapter-header, .rail-nav, .q-play__actions, .q-tabs [role="tablist"], .skip-link, .q-video__play { display: none !important; }
+  body.chapter, .q-play textarea { background: #FFFFFF; }
+  .chapter-content { font-size: 12pt; max-width: none; }
+  .chapter-content .q-side { float: none; width: auto; margin: 0 0 16px; }
   .q-tabs [role="tabpanel"][hidden] { display: block !important; }
   pre, aside, figure, section, .q-warning, .q-tip, .q-code { break-inside: avoid; }
   h2 { break-after: avoid; }
-  .quest-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: var(--encre-douce); }
+  .chapter-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: var(--encre-douce); }
 }
