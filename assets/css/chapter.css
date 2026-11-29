@@ -367,6 +367,7 @@ html { scroll-behavior: smooth; }
 .ch-fill { margin: 32px 0; border: 2px solid var(--encre); border-radius: 12px; overflow: hidden; background: #FFFFFF; }
 .ch-fill__head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--creme); border-bottom: 1px solid var(--ligne); flex-wrap: wrap; font-size: 15px; color: var(--encre-douce); }
 .ch-fill__head .ch-label { margin: 0; color: var(--encre); }
+.ch-fill__bar { background: var(--code-fond); }
 .ch-fill__code { margin: 0; padding: 20px; background: var(--code-fond); color: var(--code-texte); font-family: var(--f-code); font-size: 15px; line-height: 2.1; overflow-x: auto; white-space: pre-wrap; }
 .ch-fill__code code { font: inherit; }
 .ch-fill__slot { display: inline-flex; align-items: center; gap: 2px; vertical-align: baseline; }

@@ -239,6 +239,7 @@ const handlers = {
     });
     return `<section class="ch-fill" aria-label="Code à trous">
       <div class="ch-fill__head"><p class="ch-label">${icon('pencil')}COMPLÈTE LE CODE</p><span>${inline(data.instructions || '')}</span></div>
+      ${lang ? `<div class="ch-code__bar ch-fill__bar"><span>${escapeHtml(lang)}</span></div>` : ''}
       <pre class="ch-fill__code"><code>${html}</code></pre>
       <div class="ch-fill__actions">
         <button type="button" class="ch-btn ch-btn--dark" data-fill-check>${icon('check')}Vérifier</button>
