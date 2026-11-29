@@ -56,6 +56,7 @@ const ICONS = {
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  pencil: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
 };
 const icon = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24">${ICONS[name]}</svg>`;
 
@@ -223,6 +224,29 @@ const handlers = {
         ${validation === 'trainer' ? `<div class="ch-mission__submit" id="mission-submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
           <a class="ch-btn ch-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre mon chapitre${icon('arrow')}</a></div>` : ''}
       </div></section>`;
+  },
+  // Code à trous : ```fill, une ligne instructions:, une ligne lang: (css, html, js...), puis le code.
+  // Chaque trou s'écrit [[réponse]] ; plusieurs réponses acceptées : [[réponse|autre]].
+  fill(div) {
+    const { data, body } = fields(rawOf(div), ['instructions', 'lang']);
+    const answers = [];
+    const code = body.replace(/\[\[(.+?)\]\]/g, (_, a) => { answers.push(a.split('|').map((x) => x.trim())); return `ZZFILL${answers.length - 1}ZZ`; });
+    const lang = data.lang || '';
+    let html = colorize(code, lang) ?? escapeHtml(code);
+    html = html.replace(/ZZFILL(\d+)ZZ/g, (_, i) => {
+      const ok = answers[i]; const width = Math.max(3, ...ok.map((x) => x.length)) + 1;
+      return `<span class="ch-fill__slot"><input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" style="width:${width}ch" data-answers="${escapeHtml(JSON.stringify(ok))}" aria-label="Trou ${Number(i) + 1} sur ${answers.length}"><span class="ch-fill__mark" aria-hidden="true"></span></span>`;
+    });
+    return `<section class="ch-fill" aria-label="Code à trous">
+      <div class="ch-fill__head"><p class="ch-label">${icon('pencil')}COMPLÈTE LE CODE</p><span>${inline(data.instructions || '')}</span></div>
+      <pre class="ch-fill__code"><code>${html}</code></pre>
+      <div class="ch-fill__actions">
+        <button type="button" class="ch-btn ch-btn--dark" data-fill-check>${icon('check')}Vérifier</button>
+        <button type="button" class="ch-btn ch-btn--ghost" data-fill-show>Voir la solution</button>
+        <button type="button" class="ch-btn ch-btn--ghost" data-fill-reset>Recommencer</button>
+        <p class="ch-fill__status" role="status" aria-live="polite"></p>
+      </div>
+    </section>`;
   },
   quiz(div) {
     const text = rawOf(div);
@@ -638,4 +662,53 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const open = document.querySelector('.ch-def__term[aria-expanded="true"]');
   if (open) { toggleDef(open, false); open.focus(); }
+});
+
+
+// Code à trous : vérifier, montrer la solution, recommencer.
+const normalize = (v) => v.trim().replace(/\s+/g, ' ');
+const fillMark = (input, state) => {
+  const slot = input.closest('.ch-fill__slot');
+  slot.classList.remove('is-right', 'is-wrong', 'is-shown');
+  input.removeAttribute('aria-invalid');
+  slot.querySelector('.ch-fill__mark').innerHTML = '';
+  if (!state) return;
+  slot.classList.add(`is-${state}`);
+  if (state === 'wrong') input.setAttribute('aria-invalid', 'true');
+  if (state !== 'shown') slot.querySelector('.ch-fill__mark').innerHTML = icon(state === 'right' ? 'check' : 'x');
+};
+const fillCheck = (box) => {
+  const inputs = [...box.querySelectorAll('.ch-fill__slot input')];
+  let right = 0;
+  inputs.forEach((input) => {
+    const ok = JSON.parse(input.dataset.answers).map(normalize).includes(normalize(input.value));
+    if (ok) right += 1;
+    fillMark(input, input.value.trim() ? (ok ? 'right' : 'wrong') : 'wrong');
+  });
+  const status = box.querySelector('.ch-fill__status');
+  status.textContent = right === inputs.length ? 'Tout est juste, bravo !' : `${right} sur ${inputs.length} : corrige les cases marquées d'une croix.`;
+  box.classList.toggle('is-done', right === inputs.length);
+  if (right === inputs.length) { box.classList.remove('is-pop'); void box.offsetWidth; box.classList.add('is-pop'); }
+};
+document.addEventListener('click', (e) => {
+  const box = e.target.closest('.ch-fill'); if (!box) return;
+  if (e.target.closest('[data-fill-check]')) fillCheck(box);
+  if (e.target.closest('[data-fill-show]')) {
+    box.querySelectorAll('.ch-fill__slot input').forEach((input) => { input.value = JSON.parse(input.dataset.answers)[0]; fillMark(input, 'shown'); });
+    box.querySelector('.ch-fill__status').textContent = 'Voici la solution. Clique sur « Recommencer » pour t’entraîner sans regarder.';
+  }
+  if (e.target.closest('[data-fill-reset]')) {
+    box.querySelectorAll('.ch-fill__slot input').forEach((input) => { input.value = ''; fillMark(input, null); });
+    box.querySelector('.ch-fill__status').textContent = '';
+    box.classList.remove('is-done');
+    box.querySelector('.ch-fill__slot input')?.focus();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const input = e.target.closest?.('.ch-fill__slot input');
+  if (input && e.key === 'Enter') { e.preventDefault(); fillCheck(input.closest('.ch-fill')); }
+});
+document.addEventListener('input', (e) => {
+  const input = e.target.closest?.('.ch-fill__slot input');
+  if (input) fillMark(input, null);
 });

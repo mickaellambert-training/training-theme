@@ -174,6 +174,25 @@ duration: 12:30
 
 ## Vérifie tes acquis
 
+```fill
+instructions: Complète les sélecteurs pour que chaque règle vise le bon élément.
+lang: css
+/* Tous les paragraphes */
+[[p]] {
+  line-height: 1.6;
+}
+
+/* Les éléments qui ont la classe recipe */
+[[.recipe]] {
+  border-radius: 12px;
+}
+
+/* Les liens qui sont dans le nav */
+[[nav a|nav > a]] {
+  color: #FFFFFF;
+}
+```
+
 ```quiz
 ? Que renvoie une fonction sans `return` ?
 [ ] null
