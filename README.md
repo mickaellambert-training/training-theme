@@ -280,7 +280,9 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 
 Images and downloads: put them in `images/` and `files/` next to the chapter's `index.md` and link them relatively (`images/x.png`, `files/kit.zip`). The layout rewrites these paths to the chapter's folder, since its address (`permalink`) is not its folder.
 
-Inline formatting inside components: `` `code` ``, `**bold**`, `*italic*`, `[link](https://…)`.
+Inline formatting inside components: `` `code` ``, `**bold**`, `*italic*`, `[link](https://…)` or `[link](images/…)` / `[link](files/…)` (resolved from the chapter's folder).
+
+In an HTML or CSS playground preview, links stay in the preview: an anchor (`#id`) scrolls to its target, any other link only shows where it leads.
 
 ## Deploy
 
