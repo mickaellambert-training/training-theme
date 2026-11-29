@@ -267,7 +267,7 @@ function playground(div) {
     ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang]}</span></summary><pre class="ch-play__hl-static"><code>${colorize(setup, lang === 'html' ? 'css' : lang === 'css' ? 'html' : lang) ?? escapeHtml(setup)}</code></pre></details>` : ''}
     <div class="ch-play__body">
       <div class="ch-play__editor"><pre class="ch-play__hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code ${lang.toUpperCase()} à modifier">${escapeHtml(code)}</textarea></div>
-      <div class="ch-play__preview"><span class="ch-label">APERÇU</span><iframe sandbox="allow-scripts" title="Aperçu du résultat" loading="lazy"></iframe></div>
+      <div class="ch-play__preview"><span class="ch-label">APERÇU</span><iframe sandbox="allow-scripts allow-forms" title="Aperçu du résultat" loading="lazy"></iframe></div>
     </div>
     <div class="ch-play__actions"><span>L'aperçu se met à jour pendant que tu tapes.</span><button type="button" class="ch-btn ch-btn--ghost" data-reset>Réinitialiser</button></div>
   </section>`;
@@ -508,6 +508,7 @@ document.querySelectorAll('.ch-play').forEach((p) => {
 const setupOf = (p) => p.querySelector('.ch-play__setup code')?.textContent ?? '';
 
 // Dans l'aperçu, un lien ne quitte pas la page : une ancre défile jusqu'à sa cible, un autre lien affiche où il mène.
+// Un formulaire ne part pas non plus : après la validation du navigateur, l'aperçu affiche les données qu'il enverrait.
 // (Sans script, une ancre ne marche pas dans une iframe srcdoc isolée, et un lien externe chargerait le site dans l'aperçu.)
 // window.scrollTo plutôt que scrollIntoView, qui ferait aussi défiler la page du chapitre.
 const PREVIEW_LINKS = `<script>document.addEventListener('click', (e) => {
@@ -519,6 +520,15 @@ const PREVIEW_LINKS = `<script>document.addEventListener('click', (e) => {
   n.textContent = 'Ce lien mène vers « ' + href + ' ». Dans l’aperçu, les liens ne quittent pas la page.';
   n.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;padding:8px 12px;border-radius:6px;background:#1F2A44;color:#fff;font:14px/1.4 system-ui,sans-serif';
   document.body.append(n); setTimeout(() => n.remove(), 3000);
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const pairs = [...new FormData(e.target)].map(([k, v]) => k + ' = ' + (v instanceof File ? v.name : v));
+  document.querySelector('.ch-link-toast')?.remove();
+  const n = document.createElement('div'); n.className = 'ch-link-toast';
+  n.textContent = pairs.length ? 'Le formulaire enverrait : ' + pairs.join(' ; ') : 'Le formulaire n\u2019enverrait rien : donne un attribut name à chaque champ.';
+  n.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;padding:8px 12px;border-radius:6px;background:#1F2A44;color:#fff;font:14px/1.4 system-ui,sans-serif';
+  document.body.append(n); setTimeout(() => n.remove(), 6000);
 });<\/script>`;
 
 // Aperçu HTML ou CSS : le code (et le code préparé) dans une iframe isolée, sans script.
