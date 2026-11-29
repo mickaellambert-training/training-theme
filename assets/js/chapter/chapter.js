@@ -584,3 +584,34 @@ const tableHtml = ({ columns, rows }) => `<div class="ch-play__table"><table>
 let openedForPrint = [];
 window.addEventListener('beforeprint', () => { openedForPrint = [...document.querySelectorAll('details:not([open])')]; openedForPrint.forEach((d) => { d.open = true; }); });
 window.addEventListener('afterprint', () => openedForPrint.forEach((d) => { d.open = false; }));
+
+// Terme défini : abréviation kramdown (*[terme]: définition, en fin de chapitre), rendue en <abbr title>.
+// La première apparition hors titre, lien ou composant devient un bouton qui ouvre une bulle ; les suivantes redeviennent du texte.
+if (main) {
+  const defined = new Set();
+  main.querySelectorAll('abbr[title]').forEach((a) => {
+    const term = a.textContent.trim();
+    if (defined.has(term) || a.closest('h1, h2, h3, h4, h5, h6, a, summary, button, figcaption')) { a.replaceWith(document.createTextNode(a.textContent)); return; }
+    defined.add(term);
+    const id = `ch-def-${defined.size}`;
+    a.replaceWith(el(`<span class="ch-def"><button type="button" class="ch-def__term" aria-expanded="false" aria-controls="${id}">${escapeHtml(a.textContent)}</button><span class="ch-def__pop" id="${id}" hidden><b>${escapeHtml(term)}</b> ${escapeHtml(a.title)}</span><span class="ch-def__print"> (${escapeHtml(a.title)})</span></span>`));
+  });
+}
+const toggleDef = (button, open) => {
+  const pop = document.getElementById(button.getAttribute('aria-controls'));
+  button.setAttribute('aria-expanded', String(open)); pop.hidden = !open; pop.style.left = ''; pop.style.removeProperty('--arrow');
+  if (!open) return;
+  const right = pop.getBoundingClientRect().right; const max = document.documentElement.clientWidth - 16;
+  if (right > max) { pop.style.left = `${max - right}px`; pop.style.setProperty('--arrow', `${14 + right - max}px`); }
+};
+const closeDefs = (except) => document.querySelectorAll('.ch-def__term[aria-expanded="true"]').forEach((b) => { if (b !== except) toggleDef(b, false); });
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('.ch-def__term');
+  if (!button) { if (!e.target.closest('.ch-def__pop')) closeDefs(); return; }
+  closeDefs(button); toggleDef(button, button.getAttribute('aria-expanded') !== 'true');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const open = document.querySelector('.ch-def__term[aria-expanded="true"]');
+  if (open) { toggleDef(open, false); open.focus(); }
+});
