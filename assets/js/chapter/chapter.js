@@ -109,11 +109,16 @@ const handlers = {
   chapters(div) {
     let index = {};
     try { index = JSON.parse(document.getElementById('chapter-index')?.textContent || '{}'); } catch { index = {}; }
-    const ids = rawOf(div).split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean);
+    const notes = {};
+    const ids = rawOf(div).split('\n').map((l) => {
+      const [id, ...note] = l.split('#');
+      if (id.trim()) notes[id.trim()] = note.join('#').trim();
+      return id.trim();
+    }).filter(Boolean);
     const total = (book) => Object.values(index).filter((c) => c.book === book).length;
     const items = ids.map((id) => {
       const c = index[id];
-      if (!c) return `<li class="is-missing"><span class="ch-chapters__card"><span class="ch-chapters__title">${escapeHtml(id)}</span><span class="ch-chapters__hook">Chapitre à venir</span></span></li>`;
+      if (!c) return `<li class="is-missing"><span class="ch-chapters__card"><span class="ch-chapters__title">${escapeHtml(notes[id] || id)}</span><span class="ch-chapters__hook">Chapitre à venir</span></span></li>`;
       const book = c.book ? `<span>${escapeHtml(String(c.book).replace(/-/g, ' '))}${c.order ? ` · ${String(c.order).padStart(2, '0')} / ${String(total(c.book)).padStart(2, '0')}` : ''}</span>` : '';
       const duration = c.duration ? `<span>${icon('clock')}${escapeHtml(String(c.duration))}</span>` : '';
       return `<li><a class="ch-chapters__card" href="${escapeHtml(c.url)}">
