@@ -96,6 +96,13 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .chapter-content figure { margin: 32px 0; }
 .chapter-content figcaption { margin-top: 10px; font-size: 15px; color: var(--legende); }
 
+/* Tableaux du texte : en-tête sur fond crème foncé et souligné, lignes séparées par un filet, tout aligné à gauche. */
+.chapter-content > table { width: 100%; margin: 32px 0; border-collapse: collapse; font-size: 17px; line-height: 1.5; }
+.chapter-content > table th, .chapter-content > table td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ligne); }
+.chapter-content > table thead th { font-weight: 700; background: var(--creme-fonce); border-bottom: 2px solid var(--encre); }
+.chapter-content > table code { white-space: nowrap; }
+@media (max-width: 700px) { .chapter-content > table { display: block; overflow-x: auto; } }
+
 /* Libellés de composants */
 .ch-label { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; display: flex; align-items: center; gap: 8px; }
 
