@@ -64,9 +64,12 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .chapter-content h2 { scroll-margin-top: 24px; }
 .rail-label { margin: 0 0 12px; font-size: 12px; font-weight: 500; letter-spacing: .18em; color: var(--legende); display: flex; align-items: center; gap: 8px; }
 .rail-label svg { width: 16px; height: 16px; }
-.chapter-toc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.chapter-toc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; position: relative; }
 .chapter .chapter-toc__list a { display: block; padding: 7px 12px; border-left: 2px solid var(--ligne); color: var(--encre-douce); text-decoration: none; }
-.chapter .chapter-toc__list a[aria-current="true"] { border-left-color: var(--orange); color: var(--encre); font-weight: 700; background: var(--creme-fonce); }
+.chapter .chapter-toc__list a[aria-current="true"] { color: var(--encre); font-weight: 700; background: var(--creme-fonce); }
+.chapter-toc__list { position: relative; }
+.chapter-toc__marker { position: absolute; left: 0; top: 0; width: 2px; height: 0; background: var(--orange); opacity: 0; transition: transform .25s ease, height .25s ease, opacity .2s; pointer-events: none; }
+.chapter-toc__marker.is-visible { opacity: 1; }
 .chapter .chapter-toc__list a.is-mission { color: var(--orange-texte); font-weight: 700; }
 .rail-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
 .rail-list--checks { list-style: none; padding: 0; }
@@ -81,6 +84,8 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 /* Colonne de lecture et marge */
 .chapter-content { flex: 999 1 600px; min-width: 0; max-width: 908px; font-size: 19px; line-height: 1.7; counter-reset: section; }
 .chapter-content > * { max-width: 660px; }
+/* Le texte garde 660 px (environ 65 caractères par ligne) ; le code, les cartes, le brief, la mission et les images prennent toute la largeur. */
+.chapter-content > :is(.ch-code, .ch-tabs, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, figure, table) { max-width: none; }
 .chapter-content p { margin: 0 0 20px; }
 .chapter-content h2 { margin: 72px 0 24px; font-family: var(--f-titre); font-weight: 500; font-size: 34px; line-height: 1.15; display: flex; align-items: baseline; gap: 16px; }
 .chapter-content > h2:first-child { margin-top: 0; }
@@ -100,10 +105,8 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 /* Notes en marge (À savoir, Le savais-tu ?) */
 .ch-side { font-size: 15px; line-height: 1.55; padding-top: 10px; margin: 0 0 24px; border-top: 2px solid var(--bleu); color: var(--info-texte); }
 .ch-side--fun { border-top-color: var(--legende); color: var(--encre-douce); }
-/* En grand écran, la colonne de contenu fait 908 px et le texte 660 px : la note flotte dans les 248 px restants. */
-@media (min-width: 1240px) {
-  .chapter-content .ch-side { float: right; clear: right; width: 200px; margin: 6px 0 24px 0; }
-}
+/* Les notes restent dans le texte, à leur place (pas de colonne en marge). */
+.chapter-content .ch-side { margin: 28px 0; padding: 12px 0 0 0; }
 
 /* Attention */
 .ch-warning { position: relative; margin: 44px 0 40px; background: var(--attention-fond); border-radius: 4px 12px 12px 12px; padding: 28px 28px 24px; color: var(--attention-texte); font-size: 18px; line-height: 1.6; }
@@ -214,12 +217,11 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .ch-mission__head h2 { margin: 0 0 12px !important; font-size: 34px; color: var(--creme); }
 .ch-mission__head h2::before { content: none !important; }
 .ch-mission__head p { margin: 0; font-size: 18px; color: var(--code-texte); }
-.ch-mission__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ligne); font-size: 14px; }
-.ch-mission__steps li { display: flex; }
-.chapter .ch-mission__steps a { flex: 1; padding: 14px 6px; color: var(--legende); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center; border-bottom: 3px solid transparent; margin-bottom: -1px; min-height: 48px; }
-.chapter .ch-mission__steps a:hover { color: var(--encre); background: var(--creme); }
-.chapter .ch-mission__steps a[aria-current="step"] { border-bottom-color: var(--orange); font-weight: 700; color: var(--encre); }
-.ch-mission__body > div { scroll-margin-top: 24px; }
+.chapter .chapter .chapter .ch-mission__progress { display: flex; align-items: center; gap: 16px; padding: 18px 36px; border-bottom: 1px solid var(--ligne); }
+.ch-progress { flex: 1; height: 10px; border-radius: 999px; background: var(--sable); overflow: hidden; }
+.ch-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--orange); transition: width .35s ease, background-color .35s; }
+.ch-progress.is-done span { background: var(--vert-texte); }
+.ch-progress__text { margin: 0; font-size: 15px; font-weight: 700; color: var(--encre-douce); white-space: nowrap; }
 .ch-mission__body { padding: 28px 36px; display: flex; flex-direction: column; gap: 28px; font-size: 17px; }
 .ch-mission__body h3 { margin: 0 0 10px; font-size: 17px; }
 .ch-mission__criteria { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -240,10 +242,11 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 /* Petits écrans */
 @media (max-width: 900px) {
   .chapter-rail { position: static; max-width: none; }
-  .ch-mission__head, .ch-mission__body { padding-left: 20px; padding-right: 20px; }
+  .ch-mission__head, .ch-mission__body, .ch-mission__progress { padding-left: 20px; padding-right: 20px; }
+  .ch-mission__progress { flex-wrap: wrap; }
 }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
 
 /* Impression */
 @media print {
@@ -317,3 +320,20 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .chapter .ch-brief__kit:hover { background: var(--orange-fonce); color: #FFFFFF; }
 @media (max-width: 700px) { .ch-brief { padding: 20px; } .ch-brief__mockups { grid-template-columns: 1fr 1fr; } .ch-brief__mockups img { height: 220px; } }
 @media print { .ch-brief__mockups img { height: auto; } .ch-chapters__cta { display: none; } }
+
+/* Animations : uniquement pour suivre ce qui se passe ; coupées si la personne demande moins de mouvements. */
+html { scroll-behavior: smooth; }
+:root { interpolate-size: allow-keywords; }
+.chapter-content details::details-content { block-size: 0; overflow: clip; transition: block-size .28s ease, content-visibility .28s allow-discrete; }
+.chapter-content details[open]::details-content { block-size: auto; }
+.ch-mission__criteria li.is-pop input { animation: ch-pop .3s ease; }
+.ch-quiz label.is-right.is-answered { animation: ch-pop .3s ease; }
+.ch-quiz label.is-wrong.is-answered { animation: ch-shake .35s ease; }
+.ch-copy { transition: background-color .2s, color .2s; }
+.ch-copy.is-copied { background: var(--vert-fond); color: var(--vert-fonce); }
+@keyframes ch-pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes ch-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after, ::details-content { transition: none !important; animation: none !important; }
+}

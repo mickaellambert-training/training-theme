@@ -208,16 +208,14 @@ const handlers = {
     const { data } = fields(text, ['title', 'context', 'deliverable']);
     const criteria = [...text.matchAll(/^\s*-\s+(.+)$/gm)].map((m) => m[1]);
     const validation = main.dataset.validation;
-    const steps = [['book', 'Comprendre', 'mission-understand'], ['code', 'Coder', 'mission-code'], ['checks', 'Vérifier', 'mission-check']];
-    if (validation === 'trainer') steps.push(['send', 'Rendre', 'mission-submit']);
     const formUrl = main.dataset.formUrl;
     const session = new URLSearchParams(location.search).get(main.dataset.sessionParam || 'session') || '';
     const submitUrl = formUrl ? `${formUrl}?chapter_id=${encodeURIComponent(main.dataset.chapterId || '')}&deliverable=${encodeURIComponent(main.dataset.deliverable || '')}&session=${encodeURIComponent(session)}` : '#';
     return `<section class="ch-mission" id="ta-mission" aria-labelledby="mission-title">
       <div class="ch-mission__head" id="mission-understand"><p class="ch-label">${icon('target')}TA MISSION</p>
         <h2 id="mission-title" class="no-number">${inline(data.title || 'Ta mission')}</h2>${data.context ? `<p>${inline(data.context)}</p>` : ''}</div>
-      <ol class="ch-mission__steps" aria-label="Étapes de la mission" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr))">
-        ${steps.map(([ic, label, target], i) => `<li><a href="#${target}"${i === 0 ? ' aria-current="step"' : ''}>${icon(ic)}${i + 1}. ${label}</a></li>`).join('')}</ol>
+      ${criteria.length ? `<div class="ch-mission__progress"><div class="ch-progress" role="progressbar" aria-label="Critères validés" aria-valuemin="0" aria-valuemax="${criteria.length}" aria-valuenow="0"><span></span></div>
+        <p class="ch-progress__text" aria-live="polite">0 critère validé sur ${criteria.length}</p></div>` : ''}
       <div class="ch-mission__body">
         ${data.deliverable ? `<div id="mission-code"><h3>Ce que tu dois produire</h3><p>${inline(data.deliverable)}</p></div>` : ''}
         ${criteria.length ? `<div id="mission-check"><h3>Critères de validation</h3><ul class="ch-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox"><span>${inline(c)}</span></label></li>`).join('')}</ul></div>` : ''}
@@ -317,6 +315,12 @@ if (main) {
     div.remove();
   }
 
+  // Un indice seul (dans une section) n'a pas de numéro.
+  main.querySelectorAll('.ch-hints').forEach((g) => {
+    const hints = g.querySelectorAll('details:not(.ch-solution)');
+    if (hints.length === 1) hints[0].querySelector('summary b').textContent = 'Indice';
+  });
+
   // Les autres blocs.
   for (const div of blocks()) {
     const lang = langOf(div);
@@ -351,7 +355,13 @@ if (main) {
     // Section en cours : la dernière dont le titre est passé sous le haut de l'écran (140 px de marge).
     // Après un clic dans le sommaire, la section cliquée reste active jusqu'au prochain défilement de l'utilisateur.
     let clicked = null;
-    const mark = (id) => links.forEach((a) => a.setAttribute('aria-current', a.hash === `#${id}` ? 'true' : 'false'));
+    const marker = el('<li class="chapter-toc__marker" aria-hidden="true"></li>');
+    toc.append(marker);
+    const mark = (id) => links.forEach((a) => {
+      const on = a.hash === `#${id}`;
+      a.setAttribute('aria-current', on ? 'true' : 'false');
+      if (on) { marker.style.transform = `translateY(${a.parentElement.offsetTop}px)`; marker.style.height = `${a.offsetHeight}px`; marker.classList.add('is-visible'); }
+    });
     const update = () => {
       ticking = false;
       if (clicked) return;
@@ -375,7 +385,7 @@ document.addEventListener('click', (e) => {
   const copy = e.target.closest('.ch-copy');
   if (copy) {
     const text = [...copy.closest('.ch-code').querySelectorAll('.line')].map((l) => l.textContent.replace(/^\$/, '').trim() === '' ? '' : l.textContent).join('\n');
-    navigator.clipboard?.writeText(text); copy.textContent = 'Copié'; setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
+    navigator.clipboard?.writeText(text); copy.textContent = 'Copié !'; copy.classList.add('is-copied'); setTimeout(() => { copy.textContent = 'Copier'; copy.classList.remove('is-copied'); }, 2000);
   }
   const play = e.target.closest('.ch-video__play');
   if (play) {
@@ -407,22 +417,24 @@ function selectTab(tab) {
   }
 }
 
-// Étapes de la mission : un clic mène à la partie concernée ; cocher les critères fait avancer l'étape.
-const setStep = (mission, id) => mission.querySelectorAll('.ch-mission__steps a').forEach((a) => {
-  if (a.hash === `#${id}`) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
-});
-document.addEventListener('click', (e) => {
-  const step = e.target.closest('.ch-mission__steps a');
-  if (step) setStep(step.closest('.ch-mission'), step.hash.slice(1));
-});
+// Mission : cocher un critère fait avancer la barre de progression.
 document.addEventListener('change', (e) => {
   const box = e.target.closest('.ch-mission__criteria input');
   if (!box) return;
   const mission = box.closest('.ch-mission');
   const boxes = [...mission.querySelectorAll('.ch-mission__criteria input')];
   const done = boxes.filter((b) => b.checked).length;
-  const hasSubmit = !!mission.querySelector('#mission-submit');
-  setStep(mission, done === boxes.length && hasSubmit ? 'mission-submit' : done > 0 ? 'mission-check' : 'mission-code');
+  const bar = mission.querySelector('.ch-progress');
+  if (bar) {
+    bar.setAttribute('aria-valuenow', done);
+    bar.querySelector('span').style.width = `${(done / boxes.length) * 100}%`;
+    bar.classList.toggle('is-done', done === boxes.length);
+    mission.querySelector('.ch-progress__text').textContent = done === boxes.length
+      ? `Tous les critères sont validés${mission.querySelector('.ch-mission__submit') ? ' : tu peux rendre ton chapitre' : ', bravo'} !`
+      : `${done} critère${done > 1 ? 's' : ''} validé${done > 1 ? 's' : ''} sur ${boxes.length}`;
+  }
+  const li = box.closest('li');
+  if (box.checked) { li.classList.remove('is-pop'); void li.offsetWidth; li.classList.add('is-pop'); }
 });
 
 document.addEventListener('change', (e) => {
@@ -431,7 +443,7 @@ document.addEventListener('change', (e) => {
   const fs = radio.closest('fieldset');
   fs.querySelectorAll('label').forEach((l) => { l.classList.remove('is-right', 'is-wrong'); l.querySelector('.ch-verdict')?.remove(); });
   const label = radio.closest('label'); const ok = label.dataset.ok === 'true';
-  label.classList.add(ok ? 'is-right' : 'is-wrong');
+  label.classList.add(ok ? 'is-right' : 'is-wrong', 'is-answered');
   label.insertAdjacentHTML('beforeend', `<b class="ch-verdict">${ok ? 'Bonne réponse' : 'Pas tout à fait'}</b>`);
   fs.querySelector('.ch-explain').innerHTML = ok ? inline(fs.dataset.explain || '') : 'Relis la partie concernée et réessaie.';
 });

@@ -269,10 +269,10 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Tip | ` ```tip ` |
 | Common mistake | Two code blocks: the first followed by `{: .bad}`, the second by `{: .good}`. The paragraph just before explains the mistake. |
 | Playground | ` ```playground ` with a line `instructions: …` and the starting code. JS runs in a sandboxed iframe. Python and SQL: add `{: runtime="python"}` or `{: runtime="sql"}`; they run in a Web Worker with Pyodide and sql.js, downloaded from jsDelivr on the first click. A line `---` splits the setup code (run first, shown read-only, e.g. the tables of a SQL exercise) from the learner's code. Runs stop after 10 seconds. A full project: a line `repo: owner/name` opens it in StackBlitz. |
-| Hints and solution | Consecutive ` ```hint ` blocks (numbered automatically), then ` ````solution ` (four backticks, so it can hold code). |
+| Hints and solution | ` ```hint ` blocks (consecutive ones are numbered; a lone hint is just "Indice"), then ` ````solution ` (four backticks, so it can hold code). In a long chapter, put each hint in the section it helps with; keep the solution after the mission. |
 | Quiz | ` ```quiz `: `?` question, `[x]` right answer, `[ ]` wrong answer, `>` explanation. Several questions in one block. |
 | Video | ` ```video ` with `url:`, `title:`, `duration:` (YouTube loads only on click, from youtube-nocookie.com). |
-| Mission | ` ```mission ` with `title:`, `context:`, `deliverable:`, `criteria:` then `- ` lines. Steps and the submit button come from the front matter. |
+| Mission | ` ```mission ` with `title:`, `context:`, `deliverable:`, `criteria:` then `- ` lines. A progress bar fills as criteria are checked; the submit button comes from the front matter. |
 | Chapter cards | ` ```chapters ` with one chapter `id` per line; anything after `#` is a comment (write the title there). Each card shows the book and position, duration, title and hook of the linked chapter, read from a JSON index of the site's chapters that the layout writes. An unknown id shows its comment (or the id) and "Chapitre à venir" (not a link). |
 | Brief | ` ```brief ` with `from:`, `message:` (repeatable), `mockup: path \| label` (repeatable), `kit: path \| label`, then `- ` lines for the details. Mockups are cropped thumbnails that open in a new tab. |
 
