@@ -3,6 +3,34 @@
 // GitHub Pages n'autorise pas de plugin Jekyll personnalisé : tout se fait ici, côté navigateur.
 
 const main = document.querySelector('.chapter-content');
+// Dossier du chapitre (son adresse, permalink, n'est pas son dossier) : pour les chemins images/ et files/ des composants.
+const chapterDir = main?.dataset.chapterDir || '';
+const asset = (path) => (/^(images|files)\//.test(path) ? chapterDir + path : path);
+
+// Coloration syntaxique du code que Rouge n'a pas colorié (solutions, indices, composants).
+// highlight.js est chargé depuis jsDelivr ; s'il ne charge pas, le code reste lisible, sans couleurs.
+let hljs = null;
+try { hljs = (await import('https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/es/highlight.min.js')).default; } catch { hljs = null; }
+const HLJS_ALIASES = { html: 'xml', vue: 'xml', svg: 'xml', sh: 'bash', shell: 'bash', zsh: 'bash', js: 'javascript', ts: 'typescript', py: 'python', yml: 'yaml' };
+const colorize = (code, lang) => {
+  const language = HLJS_ALIASES[lang] || lang;
+  if (!hljs || !language || !hljs.getLanguage(language)) return null;
+  try { return hljs.highlight(code, { language, ignoreIllegals: true }).value; } catch { return null; }
+};
+
+// Découpe du HTML colorié en lignes, en refermant et rouvrant les <span> qui traversent un saut de ligne.
+const splitHtmlLines = (html) => {
+  const lines = []; let open = []; let current = '';
+  for (const part of html.split(/(<span[^>]*>|<\/span>|\n)/)) {
+    if (!part) continue;
+    if (part === '\n') { lines.push(current + '</span>'.repeat(open.length)); current = open.join(''); }
+    else if (part.startsWith('<span')) { open.push(part); current += part; }
+    else if (part === '</span>') { open.pop(); current += part; }
+    else current += part;
+  }
+  lines.push(current + '</span>'.repeat(open.length));
+  return lines;
+};
 
 // ---------- Outils ----------
 
@@ -24,6 +52,9 @@ const ICONS = {
   send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
   arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
 const icon = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24">${ICONS[name]}</svg>`;
@@ -75,7 +106,8 @@ function codeBox(code, { lang = '', file = '', highlight = '', html = null, term
   const hl = new Set(String(highlight).split(',').flatMap((r) => {
     const [a, b] = r.split('-').map(Number); return b ? Array.from({ length: b - a + 1 }, (_, k) => a + k) : [a];
   }));
-  const lines = (html ?? escapeHtml(code)).split('\n');
+  const colored = html ?? (terminal ? null : colorize(code, lang));
+  const lines = colored ? splitHtmlLines(colored) : escapeHtml(code).split('\n');
   const body = lines.map((l, i) => {
     if (terminal) {
       const raw = code.split('\n')[i] ?? '';
@@ -118,16 +150,38 @@ const handlers = {
     const total = (book) => Object.values(index).filter((c) => c.book === book).length;
     const items = ids.map((id) => {
       const c = index[id];
-      if (!c) return `<li class="is-missing"><span class="ch-chapters__card"><span class="ch-chapters__title">${escapeHtml(notes[id] || id)}</span><span class="ch-chapters__hook">Chapitre à venir</span></span></li>`;
+      if (!c) return `<li class="is-missing"><div class="ch-chapters__card"><span class="ch-chapters__icon">${icon('book')}</span>
+        <span class="ch-chapters__body"><span class="ch-chapters__title">${escapeHtml(notes[id] || id)}</span><span class="ch-chapters__cta">Bientôt disponible</span></span></div></li>`;
       const book = c.book ? `<span>${escapeHtml(String(c.book).replace(/-/g, ' '))}${c.order ? ` · ${String(c.order).padStart(2, '0')} / ${String(total(c.book)).padStart(2, '0')}` : ''}</span>` : '';
       const duration = c.duration ? `<span>${icon('clock')}${escapeHtml(String(c.duration))}</span>` : '';
-      return `<li><a class="ch-chapters__card" href="${escapeHtml(c.url)}">
-        ${book || duration ? `<span class="ch-chapters__meta">${book}${duration}</span>` : ''}
-        <span class="ch-chapters__title">${inline(String(c.title || id))}</span>
-        ${c.hook ? `<span class="ch-chapters__hook">${inline(String(c.hook))}</span>` : ''}
-        <span class="ch-chapters__go">${icon('chevron')}</span></a></li>`;
+      return `<li><a class="ch-chapters__card" href="${escapeHtml(c.url)}"><span class="ch-chapters__icon">${icon('book')}</span>
+        <span class="ch-chapters__body">
+          ${book || duration ? `<span class="ch-chapters__meta">${book}${duration}</span>` : ''}
+          <span class="ch-chapters__title">${inline(String(c.title || id))}</span>
+          ${c.hook ? `<span class="ch-chapters__hook">${inline(String(c.hook))}</span>` : ''}
+          <span class="ch-chapters__cta">Lire le chapitre ${icon('arrow')}</span>
+        </span></a></li>`;
     }).join('');
     return `<nav class="ch-chapters" aria-label="Chapitres pour t'aider"><p class="ch-label">${icon('book')}POUR T'AIDER</p><ul>${items}</ul></nav>`;
+  },
+
+  // Le brief client : qui écrit, son message, les maquettes, les précisions et le kit à télécharger.
+  // Syntaxe : from:, message:, mockup: chemin | légende (répété), kit: chemin | libellé, puis les précisions en lignes « - ».
+  brief(div) {
+    const raw = rawOf(div);
+    const get = (key) => raw.split('\n').filter((l) => l.startsWith(key + ':')).map((l) => l.slice(key.length + 1).trim());
+    const [from] = get('from'); const message = get('message').join('\n\n'); const [kit] = get('kit');
+    const mockups = get('mockup').map((m) => { const [path, label] = m.split('|').map((x) => x.trim()); return { path: asset(path), label: label || '' }; });
+    const specs = raw.split('\n').filter((l) => /^- /.test(l)).map((l) => l.slice(2));
+    const [kitPath, kitLabel] = (kit || '').split('|').map((x) => x.trim());
+    return `<section class="ch-brief" aria-label="Le brief client">
+      <header class="ch-brief__head"><p class="ch-label">${icon('mail')}LE BRIEF</p>${from ? `<p class="ch-brief__from">De la part de <strong>${inline(from)}</strong></p>` : ''}</header>
+      ${message ? `<blockquote class="ch-brief__message">${message.split('\n\n').map((p) => `<p>${inline(p)}</p>`).join('')}</blockquote>` : ''}
+      ${mockups.length ? `<div class="ch-brief__mockups">${mockups.map((m) => `<figure><a href="${escapeHtml(m.path)}" target="_blank" rel="noopener"><img src="${escapeHtml(m.path)}" alt="Maquette ${escapeHtml(m.label.toLowerCase())}" loading="lazy"></a>
+        <figcaption>${escapeHtml(m.label)} · <a href="${escapeHtml(m.path)}" target="_blank" rel="noopener">ouvrir en grand<span class="visually-hidden"> (nouvel onglet)</span></a></figcaption></figure>`).join('')}</div>` : ''}
+      ${specs.length ? `<div class="ch-brief__specs"><p class="ch-brief__subtitle">Les précisions de l'équipe design</p><ul>${specs.map((x) => `<li>${inline(x)}</li>`).join('')}</ul></div>` : ''}
+      ${kitPath ? `<a class="ch-brief__kit" href="${escapeHtml(asset(kitPath))}" download>${icon('download')}${escapeHtml(kitLabel || 'Télécharger le kit')}</a>` : ''}
+    </section>`;
   },
   quote(div) {
     const { data, body } = fields(rawOf(div), ['caption']);
@@ -275,8 +329,9 @@ if (main) {
 
   // Images avec titre : figure et légende.
   for (const img of main.querySelectorAll('p > img[title]:only-child')) {
-    const fig = el(`<figure><figcaption>${escapeHtml(img.title)}</figcaption></figure>`);
-    img.parentElement.replaceWith(fig); fig.prepend(img); img.removeAttribute('title');
+    const src = img.getAttribute('src');
+    const fig = el(`<figure><a href="${escapeHtml(src)}" target="_blank" rel="noopener" class="ch-figure__open"></a><figcaption>${escapeHtml(img.title)} · <a href="${escapeHtml(src)}" target="_blank" rel="noopener">ouvrir en grand<span class="visually-hidden"> (nouvel onglet)</span></a></figcaption></figure>`);
+    img.parentElement.replaceWith(fig); fig.querySelector('.ch-figure__open').append(img); img.removeAttribute('title');
   }
 
   // Sommaire : titres h2 (la mission en dernier, en orange).
@@ -291,10 +346,17 @@ if (main) {
       toc.insertAdjacentHTML('beforeend', `<li><a href="#${h.id}"${isMission ? ' class="is-mission"' : ''}>${numbered ? `${n}. ` : ''}${escapeHtml(isMission ? 'Ta mission' : h.textContent.trim())}</a></li>`);
     }
     const links = [...toc.querySelectorAll('a')];
-    const spy = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) links.forEach((a) => a.setAttribute('aria-current', a.hash === `#${e.target.id}` ? 'true' : 'false'));
-    }, { rootMargin: '0px 0px -70% 0px' });
-    main.querySelectorAll('h2').forEach((h) => spy.observe(h));
+    const heads = [...main.querySelectorAll('h2')];
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let current = heads[0];
+      for (const h of heads) if (h.getBoundingClientRect().top < window.innerHeight * 0.3) current = h;
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) current = heads[heads.length - 1];
+      links.forEach((a) => a.setAttribute('aria-current', current && a.hash === `#${current.id}` ? 'true' : 'false'));
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
   }
 }
 

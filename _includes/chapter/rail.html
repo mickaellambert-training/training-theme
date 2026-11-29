@@ -11,7 +11,7 @@
   </section>
   {% endif %}
 
-  {% if page.prerequisites %}
+  {% if page.prerequisites and page.prerequisites.size > 0 %}
   <section aria-labelledby="rail-prereq">
     <p class="rail-label" id="rail-prereq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>AVANT DE COMMENCER</p>
     <ul class="rail-list rail-list--checks">
@@ -23,7 +23,7 @@
   </section>
   {% endif %}
 
-  {% if page.resources %}
+  {% if page.resources and page.resources.size > 0 %}
   <section class="rail-box" aria-labelledby="rail-res">
     <p class="rail-label" id="rail-res"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>POUR ALLER PLUS LOIN</p>
     <ul class="rail-resources">

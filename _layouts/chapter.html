@@ -22,14 +22,15 @@
   <div class="chapter-layout">
     {% include chapter/rail.html %}
 
+    {%- assign chapter_dir = page.path | split: "/" | pop | join: "/" | prepend: "/" | append: "/" | relative_url -%}
     <main id="contenu" class="chapter-content"
+          data-chapter-dir="{{ chapter_dir }}"
           data-chapter-id="{{ page.id }}"
           data-validation="{{ page.validation | default: 'self' }}"
           data-deliverable="{{ page.deliverable | default: 'repo' }}"
           data-session-param="session"
           data-form-url="{{ site.chapter_form_url }}">
       {%- comment -%} Images et fichiers du chapitre : l'adresse du chapitre (permalink) n'est pas son dossier, on rend absolus les chemins images/ et files/ des balises img et a (le code, échappé en &lt;, n'est pas touché). {%- endcomment -%}
-      {%- assign chapter_dir = page.path | split: "/" | pop | join: "/" | prepend: "/" | append: "/" | relative_url -%}
       {{ content | replace: '<img src="images/', '<img src="CHAPTER_DIR_images/' | replace: '<a href="images/', '<a href="CHAPTER_DIR_images/' | replace: '<a href="files/', '<a href="CHAPTER_DIR_files/' | replace: 'CHAPTER_DIR_', chapter_dir }}
       {% include chapter/next.html %}
     </main>
