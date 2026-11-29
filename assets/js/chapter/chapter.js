@@ -264,9 +264,9 @@ function playground(div) {
   if (PREVIEWS.includes(lang)) {
     return `<section class="ch-play ch-play--preview" data-lang="${lang}" aria-label="Bac à sable">
     <div class="ch-play__head"><p class="ch-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
-    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang]}</span></summary><pre><code>${escapeHtml(setup)}</code></pre></details>` : ''}
+    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang]}</span></summary><pre class="ch-play__hl-static"><code>${colorize(setup, lang === 'html' ? 'css' : lang === 'css' ? 'html' : lang) ?? escapeHtml(setup)}</code></pre></details>` : ''}
     <div class="ch-play__body">
-      <textarea spellcheck="false" aria-label="Code ${lang.toUpperCase()} à modifier">${escapeHtml(code)}</textarea>
+      <div class="ch-play__editor"><pre class="ch-play__hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code ${lang.toUpperCase()} à modifier">${escapeHtml(code)}</textarea></div>
       <div class="ch-play__preview"><span class="ch-label">APERÇU</span><iframe sandbox title="Aperçu du résultat" loading="lazy"></iframe></div>
     </div>
     <div class="ch-play__actions"><span>L'aperçu se met à jour pendant que tu tapes.</span><button type="button" class="ch-btn ch-btn--ghost" data-reset>Réinitialiser</button></div>
@@ -274,9 +274,9 @@ function playground(div) {
   }
   return `<section class="ch-play" data-lang="${lang}" aria-label="Bac à sable">
     <div class="ch-play__head"><p class="ch-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
-    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang] || SETUP_LABEL.js}</span></summary><pre><code>${escapeHtml(setup)}</code></pre></details>` : ''}
+    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang] || SETUP_LABEL.js}</span></summary><pre class="ch-play__hl-static"><code>${colorize(setup, lang === 'html' ? 'css' : lang === 'css' ? 'html' : lang) ?? escapeHtml(setup)}</code></pre></details>` : ''}
     <div class="ch-play__body">
-      <textarea spellcheck="false" aria-label="Code à modifier">${escapeHtml(code)}</textarea>
+      <div class="ch-play__editor"><pre class="ch-play__hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code à modifier">${escapeHtml(code)}</textarea></div>
       <div class="ch-play__console" role="log" aria-live="polite" aria-label="Console"><span class="ch-label">CONSOLE</span></div>
     </div>
     <div class="ch-play__actions">${runnable
@@ -410,7 +410,7 @@ document.addEventListener('click', (e) => {
   const run = e.target.closest('[data-run]');
   if (run) { const p = run.closest('.ch-play'); if (p.dataset.lang === 'js') runJs(p); else runInWorker(p); }
   const reset = e.target.closest('[data-reset]');
-  if (reset) { const p = reset.closest('.ch-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; if (p.classList.contains('ch-play--preview')) renderPreview(p); else clearConsole(p); }
+  if (reset) { const p = reset.closest('.ch-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; paintEditor(p); if (p.classList.contains('ch-play--preview')) renderPreview(p); else clearConsole(p); }
   const tab = e.target.closest('[role="tab"]');
   if (tab) selectTab(tab);
 });
@@ -488,6 +488,22 @@ function runJs(p) {
   <\/script>`;
   document.body.append(frame);
 }
+
+// Coloration pendant la frappe : la zone de texte est transparente, posée sur un bloc coloré qui la suit.
+const paintEditor = (p) => {
+  const area = p.querySelector('.ch-play__editor textarea'); const layer = p.querySelector('.ch-play__hl code');
+  if (!area || !layer) return;
+  const text = area.value.endsWith('\n') ? `${area.value} ` : area.value;
+  layer.innerHTML = colorize(text, p.dataset.lang) ?? escapeHtml(text);
+  area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`;
+  layer.parentElement.scrollTop = area.scrollTop; layer.parentElement.scrollLeft = area.scrollLeft;
+};
+document.querySelectorAll('.ch-play').forEach((p) => {
+  const area = p.querySelector('.ch-play__editor textarea'); if (!area) return;
+  paintEditor(p);
+  area.addEventListener('input', () => paintEditor(p));
+  area.addEventListener('scroll', () => { const pre = p.querySelector('.ch-play__hl'); pre.scrollTop = area.scrollTop; pre.scrollLeft = area.scrollLeft; });
+});
 
 const setupOf = (p) => p.querySelector('.ch-play__setup code')?.textContent ?? '';
 

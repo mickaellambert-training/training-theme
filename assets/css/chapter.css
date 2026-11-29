@@ -20,6 +20,7 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .chapter a { color: var(--orange-texte); text-underline-offset: 3px; }
 .chapter a:hover { color: var(--orange-fonce); }
 .chapter :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
+.chapter .ch-play textarea:focus-visible { outline: none; }
 .chapter svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chapter code { font-family: var(--f-code); font-size: .86em; background: var(--creme-fonce); color: var(--orange-fonce); border: 1px solid var(--ligne); border-radius: 4px; padding: 1px 6px; }
 .chapter pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
@@ -152,12 +153,20 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .ch-play__head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--creme); border-bottom: 1px solid var(--ligne); flex-wrap: wrap; font-size: 15px; color: var(--encre-douce); }
 .ch-play__head .ch-label { margin: 0; color: var(--encre); }
 .ch-play__body { display: flex; flex-wrap: wrap; }
-.ch-play textarea { flex: 1 1 300px; min-height: 160px; margin: 0; padding: 16px; border: 0; resize: vertical; font-family: var(--f-code); font-size: 15px; line-height: 1.75; color: var(--encre); background: #FFFFFF; tab-size: 2; }
-.ch-play__console { flex: 1 1 220px; min-height: 160px; background: var(--code-fond); color: var(--code-texte); font-family: var(--f-code); font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.ch-play__editor { position: relative; flex: 1 1 300px; display: flex; min-height: 160px; background: var(--code-fond); }
+.ch-play textarea, .ch-play__hl { margin: 0; padding: 16px; border: 0; font-family: var(--f-code); font-size: 15px; line-height: 1.75; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; letter-spacing: 0; }
+.ch-play textarea { position: relative; z-index: 1; flex: 1; width: 100%; min-height: 160px; resize: none; overflow: hidden; color: transparent; caret-color: #FFFFFF; background: transparent; outline: none; }
+.ch-play textarea::selection { background: rgba(242, 165, 65, .35); color: transparent; }
+.ch-play__hl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--code-texte); background: transparent; }
+.ch-play__hl code { font: inherit; }
+/* Focus : un liseré jaune discret à l'intérieur de l'éditeur, plutôt que le contour bleu du navigateur. */
+.ch-play__editor:has(textarea:focus-visible) { box-shadow: inset 0 0 0 2px var(--jaune); }
+.ch-play__setup pre.ch-play__hl-static { background: var(--code-fond); color: var(--code-texte); }
+.ch-play__console { flex: 1 1 220px; min-height: 160px; border-left: 1px solid var(--code-cadre); background: var(--code-fond); color: var(--code-texte); font-family: var(--f-code); font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
 .ch-play__console .ch-label { color: var(--code-commentaire); letter-spacing: .1em; font-weight: 400; }
 .ch-play__preview { flex: 1 1 300px; min-height: 220px; display: flex; flex-direction: column; border-left: 1px solid var(--ligne); background: #FFFFFF; }
 .ch-play__preview .ch-label { margin: 0; padding: 8px 16px; color: var(--legende); letter-spacing: .1em; font-weight: 400; border-bottom: 1px solid var(--ligne); background: var(--creme); }
-.ch-play__preview iframe { flex: 1; width: 100%; min-height: 200px; border: 0; background: #FFFFFF; }
+.ch-play__preview iframe { flex: 1; width: 100%; min-height: 300px; border: 0; background: #FFFFFF; }
 .ch-play--preview .ch-play__actions { justify-content: space-between; }
 .ch-play__console .out::before { content: "› "; color: var(--jaune); }
 .ch-play__console .err { color: var(--code-retrait-texte); }
@@ -255,7 +264,7 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 /* Impression */
 @media print {
   .chapter-header, .rail-nav, .ch-play__actions, .ch-tabs [role="tablist"], .skip-link, .ch-video__play { display: none !important; }
-  body.chapter, .ch-play textarea { background: #FFFFFF; }
+  body.chapter { background: #FFFFFF; }
   .chapter-content { font-size: 12pt; max-width: none; }
   .chapter-content .ch-side { float: none; width: auto; margin: 0 0 16px; }
   .ch-tabs [role="tabpanel"][hidden] { display: block !important; }
@@ -268,13 +277,13 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Coloration syntaxique (style Encre) : jetons de Rouge et de highlight.js. */
-.ch-code .c, .ch-code .c1, .ch-code .cm, .ch-code .cs, .ch-code .cp, .ch-code .hljs-comment, .ch-code .hljs-meta { color: var(--code-commentaire); font-style: italic; }
-.ch-code .k, .ch-code .kd, .ch-code .kn, .ch-code .kr, .ch-code .kc, .ch-code .kt, .ch-code .ow, .ch-code .nt, .ch-code .hljs-keyword, .ch-code .hljs-tag .hljs-name, .ch-code .hljs-name, .ch-code .hljs-selector-tag, .ch-code .hljs-built_in.hljs-keyword { color: #F08A66; }
-.ch-code .s, .ch-code .s1, .ch-code .s2, .ch-code .sb, .ch-code .sc, .ch-code .sd, .ch-code .se, .ch-code .sh, .ch-code .si, .ch-code .sx, .ch-code .sr, .ch-code .ss, .ch-code .dl, .ch-code .hljs-string, .ch-code .hljs-regexp { color: #8CC7E0; }
-.ch-code .nf, .ch-code .fm, .ch-code .na, .ch-code .nc, .ch-code .nd, .ch-code .ne, .ch-code .nb, .ch-code .bp, .ch-code .hljs-attr, .ch-code .hljs-title, .ch-code .hljs-built_in, .ch-code .hljs-selector-class, .ch-code .hljs-selector-id, .ch-code .hljs-attribute { color: #C3A6E0; }
-.ch-code .m, .ch-code .mi, .ch-code .mf, .ch-code .mh, .ch-code .mo, .ch-code .il, .ch-code .hljs-number, .ch-code .hljs-literal, .ch-code .hljs-variable, .ch-code .hljs-selector-pseudo { color: #F2A541; }
-.ch-code .gi, .ch-code .hljs-addition { color: var(--code-ajout-texte); background: var(--code-ajout-fond); }
-.ch-code .gd, .ch-code .hljs-deletion { color: var(--code-retrait-texte); background: var(--code-retrait-fond); }
+.ch-code .c, .ch-code .c1, .ch-code .cm, .ch-code .cs, .ch-code .cp, .ch-code .hljs-comment, .ch-code .hljs-meta, .ch-play__hl .hljs-comment, .ch-play__hl .hljs-meta, .ch-play__hl-static .hljs-comment, .ch-play__hl-static .hljs-meta { color: var(--code-commentaire); font-style: italic; }
+.ch-code .k, .ch-code .kd, .ch-code .kn, .ch-code .kr, .ch-code .kc, .ch-code .kt, .ch-code .ow, .ch-code .nt, .ch-code .hljs-keyword, .ch-code .hljs-tag .hljs-name, .ch-code .hljs-name, .ch-code .hljs-selector-tag, .ch-code .hljs-built_in.hljs-keyword, .ch-play__hl .hljs-keyword, .ch-play__hl .hljs-tag .hljs-name, .ch-play__hl .hljs-name, .ch-play__hl .hljs-selector-tag, .ch-play__hl .hljs-built_in.hljs-keyword, .ch-play__hl-static .hljs-keyword, .ch-play__hl-static .hljs-tag .hljs-name, .ch-play__hl-static .hljs-name, .ch-play__hl-static .hljs-selector-tag, .ch-play__hl-static .hljs-built_in.hljs-keyword { color: #F08A66; }
+.ch-code .s, .ch-code .s1, .ch-code .s2, .ch-code .sb, .ch-code .sc, .ch-code .sd, .ch-code .se, .ch-code .sh, .ch-code .si, .ch-code .sx, .ch-code .sr, .ch-code .ss, .ch-code .dl, .ch-code .hljs-string, .ch-code .hljs-regexp, .ch-play__hl .hljs-string, .ch-play__hl .hljs-regexp, .ch-play__hl-static .hljs-string, .ch-play__hl-static .hljs-regexp { color: #8CC7E0; }
+.ch-code .nf, .ch-code .fm, .ch-code .na, .ch-code .nc, .ch-code .nd, .ch-code .ne, .ch-code .nb, .ch-code .bp, .ch-code .hljs-attr, .ch-code .hljs-title, .ch-code .hljs-built_in, .ch-code .hljs-selector-class, .ch-code .hljs-selector-id, .ch-code .hljs-attribute, .ch-play__hl .hljs-attr, .ch-play__hl .hljs-title, .ch-play__hl .hljs-built_in, .ch-play__hl .hljs-selector-class, .ch-play__hl .hljs-selector-id, .ch-play__hl .hljs-attribute, .ch-play__hl-static .hljs-attr, .ch-play__hl-static .hljs-title, .ch-play__hl-static .hljs-built_in, .ch-play__hl-static .hljs-selector-class, .ch-play__hl-static .hljs-selector-id, .ch-play__hl-static .hljs-attribute { color: #C3A6E0; }
+.ch-code .m, .ch-code .mi, .ch-code .mf, .ch-code .mh, .ch-code .mo, .ch-code .il, .ch-code .hljs-number, .ch-code .hljs-literal, .ch-code .hljs-variable, .ch-code .hljs-selector-pseudo, .ch-play__hl .hljs-number, .ch-play__hl .hljs-literal, .ch-play__hl .hljs-variable, .ch-play__hl .hljs-selector-pseudo, .ch-play__hl-static .hljs-number, .ch-play__hl-static .hljs-literal, .ch-play__hl-static .hljs-variable, .ch-play__hl-static .hljs-selector-pseudo { color: #F2A541; }
+.ch-code .gi, .ch-code .hljs-addition, .ch-play__hl .hljs-addition, .ch-play__hl-static .hljs-addition { color: var(--code-ajout-texte); background: var(--code-ajout-fond); }
+.ch-code .gd, .ch-code .hljs-deletion, .ch-play__hl .hljs-deletion, .ch-play__hl-static .hljs-deletion { color: var(--code-retrait-texte); background: var(--code-retrait-fond); }
 
 /* Images : un clic ouvre l'image en grand dans un nouvel onglet. */
 .ch-figure__open { display: block; cursor: zoom-in; }
