@@ -13,10 +13,12 @@
         <span class="type">
             {% assign type = page.type | default: site.type | default: 'Workshop' %}
             {{ type | capitalize }}
+            {%- unless page.feedback == false or site.feedback == false %}
             &nbsp;|&nbsp;
             <a href="{{ site.github.repository_url }}/issues/new" target="_blank">
                 Feedback <i class="bi bi-box-arrow-up-right"></i>
             </a>
+            {%- endunless %}
         </span>
     </div>
 </header>
