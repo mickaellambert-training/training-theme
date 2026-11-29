@@ -85,8 +85,8 @@ function codeBox(code, { lang = '', file = '', highlight = '', html = null, term
     return `<span class="line${hl.has(i + 1) ? ' is-hl' : ''}" data-n="${i + 1}">${l || ' '}</span>`;
   }).join('');
   const title = terminal ? 'Terminal' : (file || lang);
-  return `<div class="q-code${terminal ? ' q-code--terminal' : ''}" data-lang="${escapeHtml(lang)}">
-    <div class="q-code__bar"><span>${escapeHtml(title)}</span><button type="button" class="q-copy">Copier</button></div>
+  return `<div class="ch-code${terminal ? ' ch-code--terminal' : ''}" data-lang="${escapeHtml(lang)}">
+    <div class="ch-code__bar"><span>${escapeHtml(title)}</span><button type="button" class="ch-copy">Copier</button></div>
     <pre><code>${body}</code></pre></div>`;
 }
 
@@ -95,9 +95,9 @@ function codeBox(code, { lang = '', file = '', highlight = '', html = null, term
 // - langage inconnu (quote, note, quiz…) : <pre><code class="language-xxx">…</code></pre> (attributs sur le pre).
 const BLOCK = 'div[class*="language-"], pre:has(> code[class*="language-"])';
 const blocks = () => [...main.querySelectorAll(BLOCK)]
-  .filter((d) => !d.closest('.q-code, .q-play, .q-hints') && !(d.tagName === 'PRE' && d.closest('div[class*="language-"]')));
+  .filter((d) => !d.closest('.ch-code, .ch-play, .ch-hints') && !(d.tagName === 'PRE' && d.closest('div[class*="language-"]')));
 const langOf = (b) => ((b.className + ' ' + (b.querySelector('code')?.className || '')).match(/language-([\w-]+)/) || [])[1] || '';
-const isBlock = (e) => !!e && e.matches(BLOCK) && !e.closest('.q-code');
+const isBlock = (e) => !!e && e.matches(BLOCK) && !e.closest('.ch-code');
 const rawOf = (div) => (div.querySelector('code')?.textContent ?? '').replace(/\n$/, '');
 const htmlOf = (div) => (div.querySelector('code')?.innerHTML ?? '').replace(/\n$/, '');
 
@@ -106,21 +106,21 @@ const htmlOf = (div) => (div.querySelector('code')?.innerHTML ?? '').replace(/\n
 const handlers = {
   quote(div) {
     const { data, body } = fields(rawOf(div), ['caption']);
-    return `<figure class="q-quote"><blockquote>${inline(body)}</blockquote>${data.caption ? `<figcaption>${inline(data.caption)}</figcaption>` : ''}</figure>`;
+    return `<figure class="ch-quote"><blockquote>${inline(body)}</blockquote>${data.caption ? `<figcaption>${inline(data.caption)}</figcaption>` : ''}</figure>`;
   },
-  note: (div) => `<aside class="q-side" aria-label="À savoir"><p class="q-label">${icon('info')}À SAVOIR</p>${blockText(rawOf(div))}</aside>`,
-  'fun-fact': (div) => `<aside class="q-side q-side--fun" aria-label="Le savais-tu ?"><p class="q-label">${icon('sparkles')}LE SAVAIS-TU ?</p>${blockText(rawOf(div))}</aside>`,
-  warning: (div) => `<aside class="q-warning" aria-label="Attention"><span class="q-tab">${icon('warning')}ATTENTION</span>${blockText(rawOf(div))}</aside>`,
-  tip: (div) => `<aside class="q-tip" aria-label="Astuce"><span class="q-tip__icon">${icon('bulb')}</span><div><p class="q-label">ASTUCE</p>${blockText(rawOf(div))}</div></aside>`,
+  note: (div) => `<aside class="ch-side" aria-label="À savoir"><p class="ch-label">${icon('info')}À SAVOIR</p>${blockText(rawOf(div))}</aside>`,
+  'fun-fact': (div) => `<aside class="ch-side ch-side--fun" aria-label="Le savais-tu ?"><p class="ch-label">${icon('sparkles')}LE SAVAIS-TU ?</p>${blockText(rawOf(div))}</aside>`,
+  warning: (div) => `<aside class="ch-warning" aria-label="Attention"><span class="ch-tab">${icon('warning')}ATTENTION</span>${blockText(rawOf(div))}</aside>`,
+  tip: (div) => `<aside class="ch-tip" aria-label="Astuce"><span class="ch-tip__icon">${icon('bulb')}</span><div><p class="ch-label">ASTUCE</p>${blockText(rawOf(div))}</div></aside>`,
   terminal: (div) => codeBox(rawOf(div), { terminal: true }),
   video(div) {
     const { data } = fields(rawOf(div), ['url', 'title', 'duration']);
     const yt = (data.url || '').match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
     const title = escapeHtml(data.title || 'Vidéo');
-    return `<figure class="q-video" data-video="${yt ? yt[1] : ''}" data-url="${escapeHtml(data.url || '')}">
-      <div class="q-video__frame">
-        <button type="button" class="q-video__play" aria-label="Lire la vidéo : ${title}">${icon('play')}</button>
-        <span class="q-video__title">${title}</span>${data.duration ? `<span class="q-video__duration">${escapeHtml(data.duration)}</span>` : ''}
+    return `<figure class="ch-video" data-video="${yt ? yt[1] : ''}" data-url="${escapeHtml(data.url || '')}">
+      <div class="ch-video__frame">
+        <button type="button" class="ch-video__play" aria-label="Lire la vidéo : ${title}">${icon('play')}</button>
+        <span class="ch-video__title">${title}</span>${data.duration ? `<span class="ch-video__duration">${escapeHtml(data.duration)}</span>` : ''}
       </div>
       <figcaption><a href="${escapeHtml(data.url || '#')}">Voir la vidéo sur son site</a></figcaption></figure>`;
   },
@@ -134,16 +134,16 @@ const handlers = {
     const formUrl = main.dataset.formUrl;
     const session = new URLSearchParams(location.search).get(main.dataset.sessionParam || 'session') || '';
     const submitUrl = formUrl ? `${formUrl}?chapter_id=${encodeURIComponent(main.dataset.chapterId || '')}&deliverable=${encodeURIComponent(main.dataset.deliverable || '')}&session=${encodeURIComponent(session)}` : '#';
-    return `<section class="q-mission" id="ta-mission" aria-labelledby="mission-title">
-      <div class="q-mission__head" id="mission-understand"><p class="q-label">${icon('target')}TA MISSION</p>
+    return `<section class="ch-mission" id="ta-mission" aria-labelledby="mission-title">
+      <div class="ch-mission__head" id="mission-understand"><p class="ch-label">${icon('target')}TA MISSION</p>
         <h2 id="mission-title" class="no-number">${inline(data.title || 'Ta mission')}</h2>${data.context ? `<p>${inline(data.context)}</p>` : ''}</div>
-      <ol class="q-mission__steps" aria-label="Étapes de la mission" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr))">
+      <ol class="ch-mission__steps" aria-label="Étapes de la mission" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr))">
         ${steps.map(([ic, label, target], i) => `<li><a href="#${target}"${i === 0 ? ' aria-current="step"' : ''}>${icon(ic)}${i + 1}. ${label}</a></li>`).join('')}</ol>
-      <div class="q-mission__body">
+      <div class="ch-mission__body">
         ${data.deliverable ? `<div id="mission-code"><h3>Ce que tu dois produire</h3><p>${inline(data.deliverable)}</p></div>` : ''}
-        ${criteria.length ? `<div id="mission-check"><h3>Critères de validation</h3><ul class="q-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox">${inline(c)}</label></li>`).join('')}</ul></div>` : ''}
-        ${validation === 'trainer' ? `<div class="q-mission__submit" id="mission-submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
-          <a class="q-btn q-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre mon chapitre${icon('arrow')}</a></div>` : ''}
+        ${criteria.length ? `<div id="mission-check"><h3>Critères de validation</h3><ul class="ch-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox">${inline(c)}</label></li>`).join('')}</ul></div>` : ''}
+        ${validation === 'trainer' ? `<div class="ch-mission__submit" id="mission-submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
+          <a class="ch-btn ch-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre mon chapitre${icon('arrow')}</a></div>` : ''}
       </div></section>`;
   },
   quiz(div) {
@@ -156,11 +156,11 @@ const handlers = {
       else if (cur && t.startsWith('>')) cur.explain += (cur.explain ? ' ' : '') + t.slice(1).trim();
     }
     const uid = Math.random().toString(36).slice(2, 8);
-    return `<section class="q-quiz" aria-label="Vérifie tes acquis">${qs.map((q, i) => `
-      <fieldset data-explain="${escapeHtml(q.explain)}"><p class="q-label">${icon('help')}VÉRIFIE TES ACQUIS · ${i + 1} / ${qs.length}</p>
+    return `<section class="ch-quiz" aria-label="Vérifie tes acquis">${qs.map((q, i) => `
+      <fieldset data-explain="${escapeHtml(q.explain)}"><p class="ch-label">${icon('help')}VÉRIFIE TES ACQUIS · ${i + 1} / ${qs.length}</p>
         <legend>${inline(q.q)}</legend>
-        ${q.a.map((a) => `<label data-ok="${a.ok}"><input type="radio" name="q-${uid}-${i}"><span>${inline(a.text)}</span></label>`).join('')}
-        <p class="q-explain" aria-live="polite"></p></fieldset>`).join('')}</section>`;
+        ${q.a.map((a) => `<label data-ok="${a.ok}"><input type="radio" name="ch-${uid}-${i}"><span>${inline(a.text)}</span></label>`).join('')}
+        <p class="ch-explain" aria-live="polite"></p></fieldset>`).join('')}</section>`;
   },
 };
 
@@ -174,22 +174,22 @@ function playground(div) {
   const lang = data.repo ? 'stackblitz' : (div.getAttribute('runtime') || 'js');
   if (lang === 'stackblitz') {
     const repo = (data.repo || '').replace(/^https?:\/\/github\.com\//, '');
-    return `<section class="q-play" aria-label="Projet à ouvrir"><div class="q-play__head"><p class="q-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
-      <div class="q-play__actions"><a class="q-btn q-btn--dark" href="https://stackblitz.com/github/${escapeHtml(repo)}" target="_blank" rel="noopener">Ouvrir le projet dans StackBlitz</a></div></section>`;
+    return `<section class="ch-play" aria-label="Projet à ouvrir"><div class="ch-play__head"><p class="ch-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
+      <div class="ch-play__actions"><a class="ch-btn ch-btn--dark" href="https://stackblitz.com/github/${escapeHtml(repo)}" target="_blank" rel="noopener">Ouvrir le projet dans StackBlitz</a></div></section>`;
   }
   const runnable = RUNTIMES.includes(lang);
   const parts = body.split(/^---$/m);
   const setup = parts.length > 1 ? parts[0].trim() : '';
   const code = parts.length > 1 ? parts.slice(1).join('---').trim() : body;
-  return `<section class="q-play" data-lang="${lang}" aria-label="Bac à sable">
-    <div class="q-play__head"><p class="q-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
-    ${setup ? `<details class="q-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang] || SETUP_LABEL.js}</span></summary><pre><code>${escapeHtml(setup)}</code></pre></details>` : ''}
-    <div class="q-play__body">
+  return `<section class="ch-play" data-lang="${lang}" aria-label="Bac à sable">
+    <div class="ch-play__head"><p class="ch-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
+    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang] || SETUP_LABEL.js}</span></summary><pre><code>${escapeHtml(setup)}</code></pre></details>` : ''}
+    <div class="ch-play__body">
       <textarea spellcheck="false" aria-label="Code à modifier">${escapeHtml(code)}</textarea>
-      <div class="q-play__console" role="log" aria-live="polite" aria-label="Console"><span class="q-label">CONSOLE</span></div>
+      <div class="ch-play__console" role="log" aria-live="polite" aria-label="Console"><span class="ch-label">CONSOLE</span></div>
     </div>
-    <div class="q-play__actions">${runnable
-      ? `<button type="button" class="q-btn q-btn--dark" data-run>${icon('play')}Exécuter</button><button type="button" class="q-btn q-btn--ghost" data-reset>Réinitialiser</button>`
+    <div class="ch-play__actions">${runnable
+      ? `<button type="button" class="ch-btn ch-btn--dark" data-run>${icon('play')}Exécuter</button><button type="button" class="ch-btn ch-btn--ghost" data-reset>Réinitialiser</button>`
       : `<span>Exécution ${escapeHtml(lang)} dans le navigateur : bientôt disponible.</span>`}</div>
   </section>`;
 }
@@ -201,10 +201,10 @@ if (main) {
   for (const bad of blocks().filter((b) => b.classList.contains('bad'))) {
     const good = isBlock(bad.nextElementSibling) && bad.nextElementSibling.classList.contains('good') ? bad.nextElementSibling : null;
     const lang = langOf(bad);
-    const wrap = el(`<div class="q-mistake"></div>`);
-    wrap.innerHTML = `<div><div class="q-mistake__head q-mistake__head--bad">${icon('x')}Ne fais pas</div>${codeBox(rawOf(bad), { lang, html: htmlOf(bad) })}</div>`
-      + (good ? `<div><div class="q-mistake__head q-mistake__head--good">${icon('check')}Fais plutôt</div>${codeBox(rawOf(good), { lang, html: htmlOf(good) })}</div>` : '');
-    const label = el(`<p class="q-label" style="color:var(--erreur-texte)">${icon('bug')}ERREUR FRÉQUENTE</p>`);
+    const wrap = el(`<div class="ch-mistake"></div>`);
+    wrap.innerHTML = `<div><div class="ch-mistake__head ch-mistake__head--bad">${icon('x')}Ne fais pas</div>${codeBox(rawOf(bad), { lang, html: htmlOf(bad) })}</div>`
+      + (good ? `<div><div class="ch-mistake__head ch-mistake__head--good">${icon('check')}Fais plutôt</div>${codeBox(rawOf(good), { lang, html: htmlOf(good) })}</div>` : '');
+    const label = el(`<p class="ch-label" style="color:var(--erreur-texte)">${icon('bug')}ERREUR FRÉQUENTE</p>`);
     const intro = bad.previousElementSibling;
     (intro && intro.tagName === 'P' ? intro : bad).before(label);
     bad.before(wrap); bad.remove(); good?.remove();
@@ -216,7 +216,7 @@ if (main) {
     const group = [first]; let n = first.nextElementSibling;
     while (n && n.hasAttribute('tab')) { group.push(n); n = n.nextElementSibling; }
     const uid = Math.random().toString(36).slice(2, 8);
-    const tabs = el(`<div class="q-tabs"><div role="tablist" aria-label="Variantes"></div></div>`);
+    const tabs = el(`<div class="ch-tabs"><div role="tablist" aria-label="Variantes"></div></div>`);
     group.forEach((d, i) => {
       const id = `tab-${uid}-${i}`;
       tabs.firstElementChild.insertAdjacentHTML('beforeend', `<button role="tab" id="${id}" aria-controls="${id}-p" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${escapeHtml(d.getAttribute('tab'))}</button>`);
@@ -230,11 +230,11 @@ if (main) {
     const lang = langOf(div);
     if (lang !== 'hint' && lang !== 'solution') continue;
     if (!div.isConnected) continue;
-    let group = div.previousElementSibling?.classList.contains('q-hints') ? div.previousElementSibling : null;
-    if (!group) { group = el('<div class="q-hints"></div>'); div.before(group); }
-    const count = group.querySelectorAll('details:not(.q-solution)').length + 1;
+    let group = div.previousElementSibling?.classList.contains('ch-hints') ? div.previousElementSibling : null;
+    if (!group) { group = el('<div class="ch-hints"></div>'); div.before(group); }
+    const count = group.querySelectorAll('details:not(.ch-solution)').length + 1;
     const summary = lang === 'hint' ? `<b>Indice ${count}</b>` : '<b>Voir la solution</b>';
-    group.insertAdjacentHTML('beforeend', `<details${lang === 'solution' ? ' class="q-solution"' : ''}><summary>${icon('chevron')}<span>${summary}</span></summary><div>${blockText(rawOf(div))}</div></details>`);
+    group.insertAdjacentHTML('beforeend', `<details${lang === 'solution' ? ' class="ch-solution"' : ''}><summary>${icon('chevron')}<span>${summary}</span></summary><div>${blockText(rawOf(div))}</div></details>`);
     div.remove();
   }
 
@@ -260,7 +260,7 @@ if (main) {
     let n = 0;
     for (const h of main.querySelectorAll('h2')) {
       if (!h.id) h.id = h.textContent.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
-      const isMission = !!h.closest('.q-mission');
+      const isMission = !!h.closest('.ch-mission');
       const numbered = !h.classList.contains('no-number') && !isMission;
       if (numbered) n++;
       toc.insertAdjacentHTML('beforeend', `<li><a href="#${h.id}"${isMission ? ' class="is-mission"' : ''}>${numbered ? `${n}. ` : ''}${escapeHtml(isMission ? 'Ta mission' : h.textContent.trim())}</a></li>`);
@@ -276,21 +276,21 @@ if (main) {
 // ---------- Interactions ----------
 
 document.addEventListener('click', (e) => {
-  const copy = e.target.closest('.q-copy');
+  const copy = e.target.closest('.ch-copy');
   if (copy) {
-    const text = [...copy.closest('.q-code').querySelectorAll('.line')].map((l) => l.textContent.replace(/^\$/, '').trim() === '' ? '' : l.textContent).join('\n');
+    const text = [...copy.closest('.ch-code').querySelectorAll('.line')].map((l) => l.textContent.replace(/^\$/, '').trim() === '' ? '' : l.textContent).join('\n');
     navigator.clipboard?.writeText(text); copy.textContent = 'Copié'; setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
   }
-  const play = e.target.closest('.q-video__play');
+  const play = e.target.closest('.ch-video__play');
   if (play) {
-    const fig = play.closest('.q-video');
+    const fig = play.closest('.ch-video');
     if (fig.dataset.video) play.parentElement.insertAdjacentHTML('beforeend', `<iframe src="https://www.youtube-nocookie.com/embed/${fig.dataset.video}?autoplay=1" title="${escapeHtml(play.getAttribute('aria-label'))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`);
     else window.open(fig.dataset.url, '_blank', 'noopener');
   }
   const run = e.target.closest('[data-run]');
-  if (run) { const p = run.closest('.q-play'); if (p.dataset.lang === 'js') runJs(p); else runInWorker(p); }
+  if (run) { const p = run.closest('.ch-play'); if (p.dataset.lang === 'js') runJs(p); else runInWorker(p); }
   const reset = e.target.closest('[data-reset]');
-  if (reset) { const p = reset.closest('.q-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; clearConsole(p); }
+  if (reset) { const p = reset.closest('.ch-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; clearConsole(p); }
   const tab = e.target.closest('[role="tab"]');
   if (tab) selectTab(tab);
 });
@@ -312,40 +312,40 @@ function selectTab(tab) {
 }
 
 // Étapes de la mission : un clic mène à la partie concernée ; cocher les critères fait avancer l'étape.
-const setStep = (mission, id) => mission.querySelectorAll('.q-mission__steps a').forEach((a) => {
+const setStep = (mission, id) => mission.querySelectorAll('.ch-mission__steps a').forEach((a) => {
   if (a.hash === `#${id}`) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
 });
 document.addEventListener('click', (e) => {
-  const step = e.target.closest('.q-mission__steps a');
-  if (step) setStep(step.closest('.q-mission'), step.hash.slice(1));
+  const step = e.target.closest('.ch-mission__steps a');
+  if (step) setStep(step.closest('.ch-mission'), step.hash.slice(1));
 });
 document.addEventListener('change', (e) => {
-  const box = e.target.closest('.q-mission__criteria input');
+  const box = e.target.closest('.ch-mission__criteria input');
   if (!box) return;
-  const mission = box.closest('.q-mission');
-  const boxes = [...mission.querySelectorAll('.q-mission__criteria input')];
+  const mission = box.closest('.ch-mission');
+  const boxes = [...mission.querySelectorAll('.ch-mission__criteria input')];
   const done = boxes.filter((b) => b.checked).length;
   const hasSubmit = !!mission.querySelector('#mission-submit');
   setStep(mission, done === boxes.length && hasSubmit ? 'mission-submit' : done > 0 ? 'mission-check' : 'mission-code');
 });
 
 document.addEventListener('change', (e) => {
-  const radio = e.target.closest('.q-quiz input[type="radio"]');
+  const radio = e.target.closest('.ch-quiz input[type="radio"]');
   if (!radio) return;
   const fs = radio.closest('fieldset');
-  fs.querySelectorAll('label').forEach((l) => { l.classList.remove('is-right', 'is-wrong'); l.querySelector('.q-verdict')?.remove(); });
+  fs.querySelectorAll('label').forEach((l) => { l.classList.remove('is-right', 'is-wrong'); l.querySelector('.ch-verdict')?.remove(); });
   const label = radio.closest('label'); const ok = label.dataset.ok === 'true';
   label.classList.add(ok ? 'is-right' : 'is-wrong');
-  label.insertAdjacentHTML('beforeend', `<b class="q-verdict">${ok ? 'Bonne réponse' : 'Pas tout à fait'}</b>`);
-  fs.querySelector('.q-explain').innerHTML = ok ? inline(fs.dataset.explain || '') : 'Relis la partie concernée et réessaie.';
+  label.insertAdjacentHTML('beforeend', `<b class="ch-verdict">${ok ? 'Bonne réponse' : 'Pas tout à fait'}</b>`);
+  fs.querySelector('.ch-explain').innerHTML = ok ? inline(fs.dataset.explain || '') : 'Relis la partie concernée et réessaie.';
 });
 
-const clearConsole = (p) => p.querySelectorAll('.q-play__console > :not(.q-label)').forEach((n) => n.remove());
+const clearConsole = (p) => p.querySelectorAll('.ch-play__console > :not(.ch-label)').forEach((n) => n.remove());
 
 // Exécute le JavaScript dans une iframe isolée (sandbox), sans accès à la page.
 function runJs(p) {
   clearConsole(p);
-  const out = p.querySelector('.q-play__console');
+  const out = p.querySelector('.ch-play__console');
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts'); frame.hidden = true;
   const id = Math.random().toString(36).slice(2);
@@ -367,8 +367,8 @@ function runJs(p) {
   document.body.append(frame);
 }
 
-const setupOf = (p) => p.querySelector('.q-play__setup code')?.textContent ?? '';
-const print = (p, cls, text) => p.querySelector('.q-play__console').insertAdjacentHTML('beforeend', `<span class="${cls}">${escapeHtml(text)}</span>`);
+const setupOf = (p) => p.querySelector('.ch-play__setup code')?.textContent ?? '';
+const print = (p, cls, text) => p.querySelector('.ch-play__console').insertAdjacentHTML('beforeend', `<span class="${cls}">${escapeHtml(text)}</span>`);
 
 // Python et SQL : un worker par langage, créé au premier clic et gardé pour la page.
 // Le moteur se télécharge une seule fois (le navigateur le garde ensuite en cache).
@@ -415,18 +415,18 @@ function runInWorker(p) {
   };
   running[lang] = (data) => {
     if (data.id && data.id !== id) return;
-    if (data.type === 'ready') { if (!conf.ready) { conf.ready = true; p.querySelector('.q-play__console .info')?.remove(); } startTimer(); }
+    if (data.type === 'ready') { if (!conf.ready) { conf.ready = true; p.querySelector('.ch-play__console .info')?.remove(); } startTimer(); }
     else if (data.type === 'out' || data.type === 'err') print(p, data.type, data.text);
-    else if (data.type === 'table') p.querySelector('.q-play__console').insertAdjacentHTML('beforeend', tableHtml(data));
+    else if (data.type === 'table') p.querySelector('.ch-play__console').insertAdjacentHTML('beforeend', tableHtml(data));
     else if (data.type === 'done') stop();
   };
   conf.worker.postMessage({ id, setup: setupOf(p), code: p.querySelector('textarea').value });
 }
 
-const tableHtml = ({ columns, rows }) => `<div class="q-play__table"><table>
+const tableHtml = ({ columns, rows }) => `<div class="ch-play__table"><table>
   <thead><tr>${columns.map((c) => `<th scope="col">${escapeHtml(String(c))}</th>`).join('')}</tr></thead>
   <tbody>${rows.map((r) => `<tr>${r.map((v) => `<td>${v === null ? '<i>NULL</i>' : escapeHtml(String(v))}</td>`).join('')}</tr>`).join('')}</tbody>
-</table><span class="q-label">${rows.length} ligne(s)</span></div>`;
+</table><span class="ch-label">${rows.length} ligne(s)</span></div>`;
 
 // Impression : ouvrir indices et solution, puis les refermer.
 let openedForPrint = [];
