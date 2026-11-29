@@ -348,13 +348,22 @@ if (main) {
     const links = [...toc.querySelectorAll('a')];
     const heads = [...main.querySelectorAll('h2')];
     let ticking = false;
+    // Section en cours : la dernière dont le titre est passé sous le haut de l'écran (140 px de marge).
+    // Après un clic dans le sommaire, la section cliquée reste active jusqu'au prochain défilement de l'utilisateur.
+    let clicked = null;
+    const mark = (id) => links.forEach((a) => a.setAttribute('aria-current', a.hash === `#${id}` ? 'true' : 'false'));
     const update = () => {
       ticking = false;
+      if (clicked) return;
       let current = heads[0];
-      for (const h of heads) if (h.getBoundingClientRect().top < window.innerHeight * 0.3) current = h;
-      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) current = heads[heads.length - 1];
-      links.forEach((a) => a.setAttribute('aria-current', current && a.hash === `#${current.id}` ? 'true' : 'false'));
+      for (const h of heads) if (h.getBoundingClientRect().top <= 140) current = h;
+      if (current) mark(current.id);
     };
+    toc.addEventListener('click', (e) => {
+      const a = e.target.closest('a'); if (!a) return;
+      clicked = a.hash.slice(1); mark(clicked);
+    });
+    ['wheel', 'touchmove', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { clicked = null; }, { passive: true }));
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
   }
