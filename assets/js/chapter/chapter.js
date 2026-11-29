@@ -166,7 +166,7 @@ const handlers = {
         ${steps.map(([ic, label, target], i) => `<li><a href="#${target}"${i === 0 ? ' aria-current="step"' : ''}>${icon(ic)}${i + 1}. ${label}</a></li>`).join('')}</ol>
       <div class="ch-mission__body">
         ${data.deliverable ? `<div id="mission-code"><h3>Ce que tu dois produire</h3><p>${inline(data.deliverable)}</p></div>` : ''}
-        ${criteria.length ? `<div id="mission-check"><h3>Critères de validation</h3><ul class="ch-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox">${inline(c)}</label></li>`).join('')}</ul></div>` : ''}
+        ${criteria.length ? `<div id="mission-check"><h3>Critères de validation</h3><ul class="ch-mission__criteria">${criteria.map((c) => `<li><label><input type="checkbox"><span>${inline(c)}</span></label></li>`).join('')}</ul></div>` : ''}
         ${validation === 'trainer' ? `<div class="ch-mission__submit" id="mission-submit"><p>Tout est coché ? Dépose ton travail, ton formateur le corrigera.</p>
           <a class="ch-btn ch-btn--submit" href="${submitUrl}" target="_blank" rel="noopener">Rendre mon chapitre${icon('arrow')}</a></div>` : ''}
       </div></section>`;

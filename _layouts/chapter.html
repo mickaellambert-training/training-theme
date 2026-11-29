@@ -28,9 +28,9 @@
           data-deliverable="{{ page.deliverable | default: 'repo' }}"
           data-session-param="session"
           data-form-url="{{ site.chapter_form_url }}">
-      {%- comment -%} Images et fichiers du chapitre : l'adresse du chapitre (permalink) n'est pas son dossier, on rend les chemins images/ et files/ absolus. {%- endcomment -%}
+      {%- comment -%} Images et fichiers du chapitre : l'adresse du chapitre (permalink) n'est pas son dossier, on rend absolus les chemins images/ et files/ des balises img et a (le code, échappé en &lt;, n'est pas touché). {%- endcomment -%}
       {%- assign chapter_dir = page.path | split: "/" | pop | join: "/" | prepend: "/" | append: "/" | relative_url -%}
-      {{ content | replace: 'src="images/', 'src="CHAPTER_DIR_images/' | replace: 'href="images/', 'href="CHAPTER_DIR_images/' | replace: 'href="files/', 'href="CHAPTER_DIR_files/' | replace: 'poster="images/', 'poster="CHAPTER_DIR_images/' | replace: 'CHAPTER_DIR_', chapter_dir }}
+      {{ content | replace: '<img src="images/', '<img src="CHAPTER_DIR_images/' | replace: '<a href="images/', '<a href="CHAPTER_DIR_images/' | replace: '<a href="files/', '<a href="CHAPTER_DIR_files/' | replace: 'CHAPTER_DIR_', chapter_dir }}
       {% include chapter/next.html %}
     </main>
   </div>
