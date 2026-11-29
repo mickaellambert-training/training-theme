@@ -77,9 +77,10 @@ const blockText = (text) => {
   const parts = text.split(/^```(\w*)\s*$/m);
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 1) {
+      // parts[i] : langage de la ligne d'ouverture ; parts[i + 1] : le code ; parts[i + 2] : la ligne de fermeture (sautée).
       const code = parts[i + 1] ?? '';
       out.push(codeBox(code.replace(/^\n/, '').replace(/\n$/, ''), { lang: parts[i] }));
-      i++;
+      i += 2;
     } else {
       parts[i].split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
         .forEach((p) => out.push(`<p>${inline(p).replace(/\n/g, '<br>')}</p>`));
