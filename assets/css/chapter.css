@@ -217,7 +217,7 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .ch-mission__head h2 { margin: 0 0 12px !important; font-size: 34px; color: var(--creme); }
 .ch-mission__head h2::before { content: none !important; }
 .ch-mission__head p { margin: 0; font-size: 18px; color: var(--code-texte); }
-.chapter .chapter .chapter .ch-mission__progress { display: flex; align-items: center; gap: 16px; padding: 18px 36px; border-bottom: 1px solid var(--ligne); }
+.ch-mission__progress { display: flex; align-items: center; gap: 16px; padding: 18px 36px; border-bottom: 1px solid var(--ligne); }
 .ch-progress { flex: 1; height: 10px; border-radius: 999px; background: var(--sable); overflow: hidden; }
 .ch-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--orange); transition: width .35s ease, background-color .35s; }
 .ch-progress.is-done span { background: var(--vert-texte); }
