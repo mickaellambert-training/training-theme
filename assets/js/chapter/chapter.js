@@ -509,10 +509,11 @@ const setupOf = (p) => p.querySelector('.ch-play__setup code')?.textContent ?? '
 
 // Dans l'aperçu, un lien ne quitte pas la page : une ancre défile jusqu'à sa cible, un autre lien affiche où il mène.
 // (Sans script, une ancre ne marche pas dans une iframe srcdoc isolée, et un lien externe chargerait le site dans l'aperçu.)
+// window.scrollTo plutôt que scrollIntoView, qui ferait aussi défiler la page du chapitre.
 const PREVIEW_LINKS = `<script>document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]'); if (!a) return; e.preventDefault();
   const href = a.getAttribute('href');
-  if (href.startsWith('#')) { const t = href === '#' ? document.body : document.getElementById(decodeURIComponent(href.slice(1))); if (t) t.scrollIntoView({ behavior: 'smooth' }); return; }
+  if (href.startsWith('#')) { const t = href === '#' ? document.body : document.getElementById(decodeURIComponent(href.slice(1))); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' }); return; }
   document.querySelector('.ch-link-toast')?.remove();
   const n = document.createElement('div'); n.className = 'ch-link-toast';
   n.textContent = 'Ce lien mène vers « ' + href + ' ». Dans l’aperçu, les liens ne quittent pas la page.';
