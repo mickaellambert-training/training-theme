@@ -6,9 +6,8 @@
     </a>
     {% assign plain_title = page.title | replace: '*', '' %}
     <nav class="chapter-breadcrumb" aria-label="Fil d'Ariane">
-      {% if page.category %}<a href="{{ '/' | relative_url }}#{{ page.category }}">{{ site.data.categories[page.category] | default: page.category }}</a><span aria-hidden="true">/</span>{% endif %}
+      {% if page.category %}<span>{{ site.data.categories[page.category] | default: page.category }}</span><span aria-hidden="true">/</span>{% endif %}
       <span aria-current="page">{{ plain_title }}</span>
     </nav>
-    <a class="chapter-header__link" href="{{ '/' | relative_url }}">Catalogue</a>
   </div>
 </header>
