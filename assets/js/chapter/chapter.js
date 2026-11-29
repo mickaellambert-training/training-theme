@@ -666,7 +666,8 @@ document.addEventListener('keydown', (e) => {
 
 
 // Code à trous : vérifier, montrer la solution, recommencer.
-const normalize = (v) => v.trim().replace(/\s+/g, ' ');
+// Les espaces autour de , > + ~ ne comptent pas : « h1 , h2 » vaut « h1, h2 ».
+const normalize = (v) => v.trim().replace(/\s*([,>+~])\s*/g, '$1').replace(/\s+/g, ' ');
 const fillMark = (input, state) => {
   const slot = input.closest('.ch-fill__slot');
   slot.classList.remove('is-right', 'is-wrong', 'is-shown');
