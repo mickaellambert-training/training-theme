@@ -155,6 +155,10 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .ch-play textarea { flex: 1 1 300px; min-height: 160px; margin: 0; padding: 16px; border: 0; resize: vertical; font-family: var(--f-code); font-size: 15px; line-height: 1.75; color: var(--encre); background: #FFFFFF; tab-size: 2; }
 .ch-play__console { flex: 1 1 220px; min-height: 160px; background: var(--code-fond); color: var(--code-texte); font-family: var(--f-code); font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
 .ch-play__console .ch-label { color: var(--code-commentaire); letter-spacing: .1em; font-weight: 400; }
+.ch-play__preview { flex: 1 1 300px; min-height: 220px; display: flex; flex-direction: column; border-left: 1px solid var(--ligne); background: #FFFFFF; }
+.ch-play__preview .ch-label { margin: 0; padding: 8px 16px; color: var(--legende); letter-spacing: .1em; font-weight: 400; border-bottom: 1px solid var(--ligne); background: var(--creme); }
+.ch-play__preview iframe { flex: 1; width: 100%; min-height: 200px; border: 0; background: #FFFFFF; }
+.ch-play--preview .ch-play__actions { justify-content: space-between; }
 .ch-play__console .out::before { content: "› "; color: var(--jaune); }
 .ch-play__console .err { color: var(--code-retrait-texte); }
 .ch-play__console .err { white-space: pre-wrap; }

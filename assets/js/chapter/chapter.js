@@ -246,7 +246,9 @@ const handlers = {
 // Syntaxe : ```playground, puis {: runtime="python"} ou {: runtime="sql"} si ce n'est pas du JS ; une ligne repo: ouvre un projet StackBlitz.
 // Une ligne --- sépare le code de départ (exécuté avant, affiché en lecture seule) du code de l'apprenant.
 const RUNTIMES = ['js', 'python', 'sql'];
-const SETUP_LABEL = { js: 'Code préparé pour toi', python: 'Code préparé pour toi', sql: 'La base de départ' };
+const SETUP_LABEL = { js: 'Code préparé pour toi', python: 'Code préparé pour toi', sql: 'La base de départ', html: 'Le CSS préparé pour toi', css: 'Le HTML de l\'exercice' };
+// HTML et CSS : pas d'exécution, un aperçu qui se met à jour pendant la frappe.
+const PREVIEWS = ['html', 'css'];
 function playground(div) {
   const { data, body } = fields(rawOf(div), ['instructions', 'repo']);
   const lang = data.repo ? 'stackblitz' : (div.getAttribute('runtime') || 'js');
@@ -259,6 +261,17 @@ function playground(div) {
   const parts = body.split(/^---$/m);
   const setup = parts.length > 1 ? parts[0].trim() : '';
   const code = parts.length > 1 ? parts.slice(1).join('---').trim() : body;
+  if (PREVIEWS.includes(lang)) {
+    return `<section class="ch-play ch-play--preview" data-lang="${lang}" aria-label="Bac à sable">
+    <div class="ch-play__head"><p class="ch-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
+    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang]}</span></summary><pre><code>${escapeHtml(setup)}</code></pre></details>` : ''}
+    <div class="ch-play__body">
+      <textarea spellcheck="false" aria-label="Code ${lang.toUpperCase()} à modifier">${escapeHtml(code)}</textarea>
+      <div class="ch-play__preview"><span class="ch-label">APERÇU</span><iframe sandbox title="Aperçu du résultat" loading="lazy"></iframe></div>
+    </div>
+    <div class="ch-play__actions"><span>L'aperçu se met à jour pendant que tu tapes.</span><button type="button" class="ch-btn ch-btn--ghost" data-reset>Réinitialiser</button></div>
+  </section>`;
+  }
   return `<section class="ch-play" data-lang="${lang}" aria-label="Bac à sable">
     <div class="ch-play__head"><p class="ch-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
     ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang] || SETUP_LABEL.js}</span></summary><pre><code>${escapeHtml(setup)}</code></pre></details>` : ''}
@@ -397,7 +410,7 @@ document.addEventListener('click', (e) => {
   const run = e.target.closest('[data-run]');
   if (run) { const p = run.closest('.ch-play'); if (p.dataset.lang === 'js') runJs(p); else runInWorker(p); }
   const reset = e.target.closest('[data-reset]');
-  if (reset) { const p = reset.closest('.ch-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; clearConsole(p); }
+  if (reset) { const p = reset.closest('.ch-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; if (p.classList.contains('ch-play--preview')) renderPreview(p); else clearConsole(p); }
   const tab = e.target.closest('[role="tab"]');
   if (tab) selectTab(tab);
 });
@@ -477,6 +490,20 @@ function runJs(p) {
 }
 
 const setupOf = (p) => p.querySelector('.ch-play__setup code')?.textContent ?? '';
+
+// Aperçu HTML ou CSS : le code (et le code préparé) dans une iframe isolée, sans script.
+// <base> : un chemin images/… écrit par l'apprenant pointe vers le dossier du chapitre.
+const renderPreview = (p) => {
+  const frame = p.querySelector('.ch-play__preview iframe'); if (!frame) return;
+  const code = p.querySelector('textarea').value; const setup = setupOf(p);
+  const [html, css] = p.dataset.lang === 'css' ? [setup, code] : [code, setup];
+  frame.srcdoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${new URL(chapterDir || './', location.href).href}"><style>body{font-family:system-ui,sans-serif;margin:16px;line-height:1.5}img{max-width:100%}</style><style>${css}</style></head><body>${html}</body></html>`;
+};
+document.querySelectorAll('.ch-play--preview').forEach((p) => {
+  renderPreview(p);
+  let timer = null;
+  p.querySelector('textarea').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => renderPreview(p), 300); });
+});
 const print = (p, cls, text) => p.querySelector('.ch-play__console').insertAdjacentHTML('beforeend', `<span class="${cls}">${escapeHtml(text)}</span>`);
 
 // Python et SQL : un worker par langage, créé au premier clic et gardé pour la page.
