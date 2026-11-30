@@ -272,9 +272,11 @@ const handlers = {
 // Une ligne --- sépare le code de départ (exécuté avant, affiché en lecture seule) du code de l'apprenant.
 const RUNTIMES = ['js', 'python', 'sql'];
 // Neutral wording: chapters say « tu », workshops say « vous ».
-const SETUP_LABEL = { js: 'Code déjà prêt', python: 'Code déjà prêt', sql: 'La base de départ', html: 'Le CSS déjà prêt', css: 'Le HTML de l\'exercice' };
+const SETUP_LABEL = { js: 'Code déjà prêt', python: 'Code déjà prêt', sql: 'La base de départ', html: 'Le CSS déjà prêt', css: 'Le HTML de l\'exercice', dom: 'Le HTML de l\'exercice' };
 // HTML et CSS : pas d'exécution, un aperçu qui se met à jour pendant la frappe.
-const PREVIEWS = ['html', 'css'];
+// DOM ({: runtime="dom"}) : le HTML de l'exercice avant ---, le JavaScript de l'apprenant après ; l'aperçu exécute le script sur la page.
+const PREVIEWS = ['html', 'css', 'dom'];
+const SETUP_LANG = { html: 'css', css: 'html', dom: 'html' };
 function playground(div) {
   const { data, body } = fields(rawOf(div), ['instructions', 'repo']);
   const lang = data.repo ? 'stackblitz' : (div.getAttribute('runtime') || 'js');
@@ -290,12 +292,12 @@ function playground(div) {
   if (PREVIEWS.includes(lang)) {
     return `<section class="ch-play ch-play--preview" data-lang="${lang}" aria-label="Bac à sable">
     <div class="ch-play__head"><p class="ch-label">${icon('terminal')}À TOI DE JOUER</p><span>${inline(data.instructions || '')}</span></div>
-    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang]}</span></summary><pre class="ch-play__hl-static"><code>${colorize(setup, lang === 'html' ? 'css' : lang === 'css' ? 'html' : lang) ?? escapeHtml(setup)}</code></pre></details>` : ''}
+    ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang]}</span></summary><pre class="ch-play__hl-static"><code>${colorize(setup, SETUP_LANG[lang] || lang) ?? escapeHtml(setup)}</code></pre></details>` : ''}
     <div class="ch-play__body">
-      <div class="ch-play__editor"><pre class="ch-play__hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code ${lang.toUpperCase()} à modifier">${escapeHtml(code)}</textarea></div>
+      <div class="ch-play__editor"><pre class="ch-play__hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code ${lang === 'dom' ? 'JavaScript' : lang.toUpperCase()} à modifier">${escapeHtml(code)}</textarea></div>
       <div class="ch-play__preview"><span class="ch-label">APERÇU</span><iframe sandbox="allow-scripts allow-forms" title="Aperçu du résultat" loading="lazy"></iframe></div>
     </div>
-    <div class="ch-play__actions"><span>L'aperçu se met à jour pendant que tu tapes.</span><button type="button" class="ch-btn ch-btn--ghost" data-reset>Réinitialiser</button></div>
+    <div class="ch-play__actions"><span>${lang === 'dom' ? 'Ton script s\'exécute sur la page à chaque modification.' : 'L\'aperçu se met à jour pendant que tu tapes.'}</span><button type="button" class="ch-btn ch-btn--ghost" data-reset>Réinitialiser</button></div>
   </section>`;
   }
   return `<section class="ch-play" data-lang="${lang}" aria-label="Bac à sable">
@@ -527,7 +529,7 @@ const paintEditor = (p) => {
   const area = p.querySelector('.ch-play__editor textarea'); const layer = p.querySelector('.ch-play__hl code');
   if (!area || !layer) return;
   const text = area.value.endsWith('\n') ? `${area.value} ` : area.value;
-  layer.innerHTML = colorize(text, p.dataset.lang) ?? escapeHtml(text);
+  layer.innerHTML = colorize(text, p.dataset.lang === 'dom' ? 'js' : p.dataset.lang) ?? escapeHtml(text);
   area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`;
   layer.parentElement.scrollTop = area.scrollTop; layer.parentElement.scrollLeft = area.scrollLeft;
 };
@@ -569,13 +571,16 @@ document.addEventListener('submit', (e) => {
 const renderPreview = (p) => {
   const frame = p.querySelector('.ch-play__preview iframe'); if (!frame) return;
   const code = p.querySelector('textarea').value; const setup = setupOf(p);
-  const [html, css] = p.dataset.lang === 'css' ? [setup, code] : [code, setup];
-  frame.srcdoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${new URL(chapterDir || './', location.href).href}"><style>body{font-family:system-ui,sans-serif;margin:16px;line-height:1.5}img{max-width:100%}</style><style>${css}</style></head><body>${html}${PREVIEW_LINKS}</body></html>`;
+  const dom = p.dataset.lang === 'dom';
+  const [html, css] = p.dataset.lang === 'css' ? [setup, code] : dom ? [setup, ''] : [code, setup];
+  // DOM : le script de l'apprenant s'exécute après le HTML ; une erreur s'affiche en bas de l'aperçu.
+  const script = dom ? `<script>window.addEventListener('error', (e) => { const b = document.createElement('p'); b.textContent = 'Erreur : ' + e.message; b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 12px;background:#4A2533;color:#F5B5B5;font:14px/1.4 ui-monospace,monospace'; document.body.append(b); });<\/script><script>${code.replace(/<\/script/gi, '<\\/script')}<\/script>` : '';
+  frame.srcdoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${new URL(chapterDir || './', location.href).href}"><style>body{font-family:system-ui,sans-serif;margin:16px;line-height:1.5}img{max-width:100%}</style><style>${css}</style></head><body>${html}${script}${PREVIEW_LINKS}</body></html>`;
 };
 document.querySelectorAll('.ch-play--preview').forEach((p) => {
   renderPreview(p);
   let timer = null;
-  p.querySelector('textarea').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => renderPreview(p), 300); });
+  p.querySelector('textarea').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => renderPreview(p), p.dataset.lang === 'dom' ? 800 : 300); });
 });
 const print = (p, cls, text) => p.querySelector('.ch-play__console').insertAdjacentHTML('beforeend', `<span class="${cls}">${escapeHtml(text)}</span>`);
 
