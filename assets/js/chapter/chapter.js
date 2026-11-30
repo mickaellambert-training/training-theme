@@ -110,6 +110,8 @@ function codeBox(code, { lang = '', file = '', highlight = '', html = null, term
   }));
   const colored = html ?? (terminal ? null : colorize(code, lang));
   const lines = colored ? splitHtmlLines(colored) : escapeHtml(code).split('\n');
+  // Rouge's json lexer ends with a whitespace token: drop trailing blank lines.
+  while (lines.length > 1 && !lines[lines.length - 1].replace(/<[^>]*>/g, '').trim()) lines.pop();
   const body = lines.map((l, i) => {
     if (terminal) {
       const raw = code.split('\n')[i] ?? '';
