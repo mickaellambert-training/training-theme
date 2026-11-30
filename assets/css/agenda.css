@@ -108,6 +108,8 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 .chapter .agenda-action:hover { color: var(--encre); }
 .chapter .agenda-action--primary:hover { color: #FFFFFF; }
 .chapter .agenda-action--primary, .agenda-action--primary { background: var(--orange-texte); border-color: var(--orange-texte); color: #FFFFFF; }
+/* A project step opens in the amber of the project pages (same value as --accent-texte of body.is-project). */
+.chapter .agenda-action--primary.agenda-action--projet, .agenda-action--primary.agenda-action--projet { background: #854D0E; border-color: #854D0E; }
 .agenda-dialog__live { margin: 24px 0 0; display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 4px; background: var(--creme-fonce); font-size: 15px; line-height: 1.5; color: var(--encre-douce); }
 .agenda-dialog__live .agenda-icon { width: 18px; height: 18px; margin-top: 2px; color: var(--orange-texte); }
 .agenda-dialog__live a { font-weight: 700; }

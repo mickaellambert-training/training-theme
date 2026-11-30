@@ -29,7 +29,7 @@
 {%- else -%}{%- assign default_text = "Ouvrir le lien" -%}
 {%- endcase -%}
 {%- if l.kind == "menti" -%}<span class="agenda-action-group">{%- endif -%}
-<a class="agenda-action{% if include.primary %} agenda-action--primary{% endif %}" href="{{ href }}" target="_blank" rel="noopener">
+<a class="agenda-action{% if include.primary %} agenda-action--primary{% endif %}{% if l.kind == "projet" %} agenda-action--projet{% endif %}" href="{{ href }}" target="_blank" rel="noopener">
   {% include agenda/icon.html type=l.kind %}
   <span>{{ text | default: default_text }}</span><span class="visually-hidden"> (nouvel onglet)</span>
   <svg class="agenda-icon agenda-action__arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
