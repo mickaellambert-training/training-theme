@@ -371,10 +371,15 @@ if (main) {
     div.replaceWith(el(html));
   }
 
-  // Images avec titre : figure et légende.
-  for (const img of main.querySelectorAll('p > img[title]:only-child')) {
+  // Images seules dans leur paragraphe : figure cliquable (ouvre en grand). Les photos, captures et GIF
+  // prennent un cadre de photo ; les schémas SVG restent à plat, ils font partie de la page.
+  // Avec un titre (![alt](src "titre")), la légende affiche le titre.
+  for (const img of main.querySelectorAll('p > img:only-child')) {
     const src = img.getAttribute('src');
-    const fig = el(`<figure><a href="${escapeHtml(src)}" target="_blank" rel="noopener" class="ch-figure__open"></a><figcaption>${escapeHtml(img.title)} · <a href="${escapeHtml(src)}" target="_blank" rel="noopener">ouvrir en grand<span class="visually-hidden"> (nouvel onglet)</span></a></figcaption></figure>`);
+    const isPhoto = !/\.svg(\?|$)/i.test(src);
+    const link = `<a href="${escapeHtml(src)}" target="_blank" rel="noopener">ouvrir en grand<span class="visually-hidden"> (nouvel onglet)</span></a>`;
+    const caption = img.title ? `<figcaption>${escapeHtml(img.title)} · ${link}</figcaption>` : '';
+    const fig = el(`<figure class="ch-figure${isPhoto ? ' ch-figure--photo' : ''}"><a href="${escapeHtml(src)}" target="_blank" rel="noopener" class="ch-figure__open"${img.title ? ' tabindex="-1"' : ''}></a>${caption}</figure>`);
     img.parentElement.replaceWith(fig); fig.querySelector('.ch-figure__open').append(img); img.removeAttribute('title');
   }
 
