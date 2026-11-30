@@ -573,6 +573,13 @@ function runJs(p) {
     window.clearInterval = (t) => { live.delete(t); ci(t); settle(); };
     const track = (promise) => { busy++; return promise.finally(() => { busy--; st(settle, 0); }); };
     window.fetch = (...a) => track(nativeFetch(...a));
+    // An open WebSocket is pending work until it closes (the 10 s limit still applies).
+    if (window.WebSocket) {
+      const NativeSocket = WebSocket;
+      window.WebSocket = class extends NativeSocket {
+        constructor(...a) { super(...a); busy++; let open = true; const end = () => { if (open) { open = false; busy--; st(settle, 0); } }; this.addEventListener('close', end); this.addEventListener('error', end); }
+      };
+    }
     // Geolocation answers later too: wait for it like a request.
     if (navigator.geolocation) {
       const geo = navigator.geolocation, nativeGet = geo.getCurrentPosition.bind(geo);
