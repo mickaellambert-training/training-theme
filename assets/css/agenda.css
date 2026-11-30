@@ -12,11 +12,11 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 .agenda-fact dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
 
 /* Couleurs des types de créneaux (aplat + texte, contrastes de 6:1 à 13:1) */
-.agenda-type--exploration { background: #A1C9D9; color: var(--encre); }
+.agenda-type--lecture { background: #A1C9D9; color: var(--encre); }
 .agenda-type--cours { background: #A5D6A7; color: var(--encre); }
 .agenda-type--atelier { background: #F3B3A1; color: var(--encre); }
 .agenda-type--live { background: #B39DDB; color: var(--encre); }
-.agenda-type--projet { background: #FFE082; color: var(--encre); }
+.agenda-type--fil-rouge { background: #FFE082; color: var(--encre); }
 .agenda-type--evaluation { background: #1F2A44; color: #FAF7F2; }
 .agenda-type--pause { background: #ECE7DD; color: var(--encre-douce); }
 
