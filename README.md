@@ -80,7 +80,7 @@ Images and downloads: put them in `images/` and `files/` next to the chapter's `
 
 Inline formatting inside components: `` `code` ``, `**bold**`, `*italic*`, `[link](https://…)` or `[link](images/…)` / `[link](files/…)` (resolved from the chapter's folder).
 
-In an HTML or CSS playground preview, links stay in the preview: an anchor (`#id`) scrolls to its target, any other link only shows where it leads. A form is checked by the browser (required fields, types), then not sent: the preview shows the `name = value` pairs it would send.
+In an HTML or CSS playground preview, links stay in the preview: an anchor (`#id`) scrolls to its target, any other link only shows where it leads. A form is checked by the browser (required fields, types), then not sent: the preview shows the `name = value` pairs it would send. In a DOM playground, when the learner's script calls `event.preventDefault()`, the preview stays silent: the toast only shows when the form would really be sent.
 
 ## Workshops in the chapter layout
 

@@ -618,6 +618,8 @@ const PREVIEW_LINKS = `<script>document.addEventListener('click', (e) => {
   document.body.append(n); setTimeout(() => n.remove(), 3000);
 });
 document.addEventListener('submit', (e) => {
+  // Le script de l'apprenant a déjà bloqué l'envoi (preventDefault) : rien à signaler.
+  if (e.defaultPrevented) return;
   e.preventDefault();
   const pairs = [...new FormData(e.target)].map(([k, v]) => k + ' = ' + (v instanceof File ? v.name : v));
   document.querySelector('.ch-link-toast')?.remove();
