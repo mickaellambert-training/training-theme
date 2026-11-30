@@ -28,7 +28,7 @@
   </div>
 
   <dl class="chapter-facts">
-    {% if page.duration %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Durée</dt><dd>{{ page.duration | replace: 'min', ' min' | replace: 'h', ' h' }} environ</dd>{% endif %}
+    {% if page.duration %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Durée</dt><dd>{{ page.duration | replace: 'min', ' min' | replace: 'h', ' h ' }} environ</dd>{% endif %}
     {% if page.level %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8"/></svg>Niveau</dt><dd>{{ level_label }}</dd>{% endif %}
     {% if page.kind == 'workshop' %}
     <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Format</dt>
