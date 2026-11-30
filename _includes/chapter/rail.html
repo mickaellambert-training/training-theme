@@ -1,4 +1,7 @@
 <aside class="chapter-rail">
+<details class="rail-fold" open>
+  <summary class="rail-fold__summary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>Sommaire, objectifs et ressources</summary>
+  <div class="rail-fold__body">
   <nav class="chapter-toc rail-nav" aria-label="Sommaire">
     <p class="rail-label"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>{% if page.kind == 'workshop' %}DANS CET ATELIER{% else %}DANS CE CHAPITRE{% endif %}</p>
     <ol class="chapter-toc__list" data-toc></ol>
@@ -37,4 +40,6 @@
     </ul>
   </section>
   {% endif %}
+  </div>
+</details>
 </aside>

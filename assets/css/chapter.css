@@ -432,3 +432,35 @@ body.chapter.is-workshop { --accent: var(--orange); --accent-texte: var(--orange
 /* Pages simples (layout minimal) : la colonne de contenu prend toute la largeur utile. */
 .minimal-content { margin: 0 auto; }
 .minimal-content h1 { font-family: var(--f-titre); font-weight: 500; font-size: clamp(36px, 5vw, 56px); line-height: 1.05; margin: 0 0 24px; }
+
+/* ---------- Petits écrans (téléphone, tablette en portrait) ---------- */
+/* Le rail (sommaire, objectifs, ressources) devient un dépliant fermé au-dessus du texte : on lit tout de suite. */
+.rail-fold__summary { display: none; }
+.rail-fold__body { display: flex; flex-direction: column; gap: 36px; }
+.ch-tip > div { flex: 1; min-width: 0; }
+@media (max-width: 940px) {
+  .chapter-layout { flex-direction: column; gap: 32px; padding-top: 32px; }
+  .chapter-rail { position: static; flex: none; width: 100%; max-width: none; max-height: none; overflow: visible; }
+  .rail-fold { background: var(--creme-fonce); border-radius: 10px; }
+  .rail-fold__summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 18px; font-size: 16px; font-weight: 700; color: var(--encre); cursor: pointer; list-style: none; }
+  .rail-fold__summary::-webkit-details-marker { display: none; }
+  .rail-fold__summary svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .rail-fold__summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+  .rail-fold[open] .rail-fold__summary::after { transform: rotate(-135deg); }
+  .rail-fold__body { padding: 8px 18px 20px; }
+  .rail-fold .rail-box { background: var(--creme); }
+  .chapter-content { flex: none; width: 100%; }
+}
+@media (max-width: 700px) {
+  .chapter-breadcrumb { display: none; }
+  .chapter-opening { padding: 32px 20px 28px; gap: 28px; }
+  .chapter-facts { border-left: 0; padding-left: 0; border-top: 1px solid var(--ligne); padding-top: 20px; }
+  .chapter-layout { padding-left: 20px; padding-right: 20px; }
+  .chapter-preview { padding: 28px 20px 0; }
+  .chapter-content { font-size: 18px; }
+  .chapter-content h2 { font-size: 28px; margin-top: 56px; }
+  .chapter-content h2:not(.no-number)::before { font-size: 48px; }
+  .ch-tip { padding: 18px; gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .rail-fold__summary::after { transition: none; } }
+@media print { .rail-fold__summary { display: none; } }

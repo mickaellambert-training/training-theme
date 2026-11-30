@@ -716,3 +716,17 @@ document.addEventListener('input', (e) => {
   const input = e.target.closest?.('.ch-fill__slot input');
   if (input) fillMark(input, null);
 });
+
+// ---------- Rail repliable sur petit écran ----------
+// Ouvert sur grand écran (colonne de gauche), fermé sur téléphone pour lire tout de suite ; un lien du sommaire le referme.
+{
+  const fold = document.querySelector('.rail-fold');
+  if (fold) {
+    const small = window.matchMedia('(max-width: 940px)');
+    const sync = () => { fold.open = !small.matches; };
+    sync();
+    small.addEventListener('change', sync);
+    fold.addEventListener('click', (e) => { if (small.matches && e.target.closest('.chapter-toc__list a')) fold.open = false; });
+    window.addEventListener('beforeprint', () => { fold.open = true; });
+  }
+}
