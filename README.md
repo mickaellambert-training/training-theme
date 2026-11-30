@@ -291,7 +291,7 @@ Workshops use the same `chapter` layout as chapters, with `kind: workshop` in th
 
 What changes with `kind: workshop`:
 
-- header label "Ateliers", kicker "ATELIER" with a wrench icon, table of contents "DANS CET ATELIER";
+- header band in the accent colour (dark shade, `--accent-texte`) with the label "Ateliers", kicker "ATELIER" with a wrench icon, table of contents "DANS CET ATELIER";
 - the facts show `format` (default "En groupe, guidé") instead of the validation;
 - `preview` (an image in the page folder), `preview_alt` and `preview_label` (default "CE QUE VOUS ALLEZ CONSTRUIRE") show the result, or the starting point, right under the opening;
 - a `#` heading inside the text is a part (for example one part per day): a band in the text, a sub-heading in the table of contents, and the step numbers restart at 1;

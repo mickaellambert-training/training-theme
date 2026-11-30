@@ -33,14 +33,16 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .skip-link:focus { left: 8px; }
 
 /* Bandeau */
-.chapter-header { background: var(--encre); color: var(--creme); border-bottom: 3px solid var(--accent); }
+/* Bandeau à la couleur du type de page (version foncée de l'accent : texte crème lisible, 5:1 et plus). */
+.chapter-header { background: var(--accent-texte); color: var(--creme); }
+.chapter-header :focus-visible { outline-color: var(--creme); }
 .chapter-header__inner { max-width: 1280px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .chapter .chapter-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--creme); font-size: 15px; }
 .chapter-brand__mark { font-family: var(--f-titre); font-weight: 700; font-size: 20px; background: var(--creme); color: var(--encre); border-radius: 6px; padding: 1px 9px; }
 .chapter-brand__mark span { color: var(--orange); }
-.chapter-breadcrumb { font-size: 15px; color: var(--code-fichier); display: flex; gap: 8px; flex-wrap: wrap; }
-.chapter .chapter-breadcrumb > span:not([aria-current]) { color: var(--code-fichier); }
-.chapter-breadcrumb [aria-current] { color: var(--creme); }
+.chapter-breadcrumb { font-size: 15px; color: var(--creme); display: flex; gap: 8px; flex-wrap: wrap; }
+.chapter .chapter-breadcrumb > span:not([aria-current]) { color: var(--creme); opacity: 1; }
+.chapter-breadcrumb [aria-current] { color: var(--creme); font-weight: 700; }
 .chapter .chapter-header__link { margin-left: auto; color: var(--creme); font-size: 15px; }
 
 /* Ouverture */
