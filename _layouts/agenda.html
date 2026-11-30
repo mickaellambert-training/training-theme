@@ -1,0 +1,155 @@
+{%- comment -%}
+  Agenda d'une session : page.session désigne un fichier _data/sessions/<session>.yml du site.
+  Tout le HTML est généré ici (lisible sans JavaScript) ; assets/js/agenda.js ajoute la navigation, le filtre,
+  la ligne « maintenant », la modale et la vue jour sur téléphone.
+{%- endcomment -%}
+{%- if site.github.build_revision -%}{%- assign version = site.github.build_revision -%}{%- else -%}{%- assign version = site.time | date: '%s' -%}{%- endif -%}
+{%- assign s = site.data.sessions[page.session] -%}
+{%- assign day_start = s.day_start | default: "9:00" | split: ":" -%}
+{%- assign day_end = s.day_end | default: "17:00" | split: ":" -%}
+{%- assign start_min = day_start[0] | times: 60 | plus: day_start[1] -%}
+{%- assign end_min = day_end[0] | times: 60 | plus: day_end[1] -%}
+{%- assign span_hours = end_min | minus: start_min | divided_by: 60 -%}
+{%- assign day_names = "LUNDI,MARDI,MERCREDI,JEUDI,VENDREDI,SAMEDI,DIMANCHE" | split: "," -%}
+{%- assign day_long = "Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi,Dimanche" | split: "," -%}
+{%- assign months = "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre" | split: "," -%}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  {% assign plain_title = s.title | replace: '*', '' %}
+  <title>Agenda {{ s.code }} : {{ plain_title }} | Mickaël Lambert</title>
+  <link rel="icon" href="{{ '/assets/images/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: version | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/agenda.css?v=' | append: version | relative_url }}">
+  <script src="{{ '/assets/js/agenda.js?v=' | append: version | relative_url }}" defer></script>
+</head>
+<body class="chapter is-agenda">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="chapter-header">
+    <div class="chapter-header__inner">
+      <a class="chapter-brand" href="{{ '/' | relative_url }}"><span class="chapter-brand__mark">m<span>/</span>l</span><span>Agenda</span></a>
+      <span class="agenda-header__code">{{ s.code }}</span>
+    </div>
+  </header>
+
+  <section class="chapter-opening">
+    <div class="chapter-opening__main">
+      <p class="chapter-kicker">AGENDA DE SESSION</p>
+      {% assign title_parts = s.title | split: '*' %}
+      <h1 class="chapter-title">{% for part in title_parts %}{% assign mod = forloop.index0 | modulo: 2 %}{% if mod == 1 %}<em>{{ part }}</em>{% else %}{{ part }}{% endif %}{% endfor %}</h1>
+      {% if s.hook %}<p class="chapter-hook">{{ s.hook }}</p>{% endif %}
+    </div>
+    {% if s.facts %}
+    <dl class="chapter-facts agenda-facts">
+      {% for f in s.facts %}<dt>{{ f.label }}</dt><dd>{{ f.value }}</dd>{% endfor %}
+    </dl>
+    {% endif %}
+  </section>
+
+  <main id="contenu" class="agenda" style="--agenda-hours: {{ span_hours }}" data-start="{{ start_min }}" data-end="{{ end_min }}">
+    <div class="agenda-toolbar">
+      <h2 class="agenda-toolbar__label" aria-live="polite">{{ s.weeks[0].label }}</h2>
+      <div class="agenda-toolbar__nav" hidden>
+        <button type="button" class="agenda-btn agenda-btn--icon" data-week-prev aria-label="Semaine précédente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="agenda-btn agenda-btn--icon" data-week-next aria-label="Semaine suivante"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button type="button" class="agenda-btn agenda-btn--link" data-today>Aujourd'hui</button>
+      </div>
+      {% if s.note %}<p class="agenda-toolbar__note">{{ s.note }}</p>{% endif %}
+    </div>
+
+    <div class="agenda-legend" role="group" aria-label="Filtrer par type de créneau">
+      <span class="agenda-legend__label">TYPES</span>
+      {% assign type_ids = "exploration,cours,atelier,live,projet,evaluation,pause" | split: "," %}
+      {% for tid in type_ids %}
+      {% include agenda/type-label.html type=tid %}
+      <button type="button" class="agenda-key" data-filter="{{ tid }}" aria-pressed="false"><span class="agenda-swatch agenda-type--{{ tid }}" aria-hidden="true"></span>{{ type_label }}</button>
+      {% endfor %}
+      <button type="button" class="agenda-btn agenda-btn--link" data-filter-clear hidden>Tout afficher</button>
+    </div>
+
+    {% for week in s.weeks %}
+    {% assign w = forloop.index0 %}
+    <section class="agenda-week" data-week="{{ w }}" data-label="{{ week.label }}" aria-label="{{ week.label }}">
+      <h2 class="agenda-week__label">{{ week.label }}</h2>
+      <div class="agenda-grid" style="--agenda-days: {{ week.days | size }}">
+        <div class="agenda-corner" aria-hidden="true"></div>
+        {% for day in week.days %}
+        {% assign wd = day.date | date: "%u" | minus: 1 %}
+        {% assign mo = day.date | date: "%-m" | minus: 1 %}
+        <button type="button" class="agenda-day" data-date="{{ day.date | date: '%Y-%m-%d' }}" aria-pressed="false" aria-label="{{ day_long[wd] }} {{ day.date | date: '%-d' }} {{ months[mo] }}">
+          <span class="agenda-day__name">{{ day_names[wd] }}</span>
+          <span class="agenda-day__num">{{ day.date | date: "%-d" }}</span>
+          <span class="agenda-day__today">AUJOURD'HUI</span>
+        </button>
+        {% endfor %}
+
+        <div class="agenda-hours" aria-hidden="true">
+          {% for i in (0..span_hours) %}{% assign h = start_min | divided_by: 60 | plus: i %}<span style="--h: {{ i }}">{{ h }}h</span>{% endfor %}
+        </div>
+        {% for day in week.days %}
+        {% assign wd = day.date | date: "%u" | minus: 1 %}
+        {% assign mo = day.date | date: "%-m" | minus: 1 %}
+        {% capture day_label %}{{ day_long[wd] }} {{ day.date | date: "%-d" }} {{ months[mo] }}{% endcapture %}
+        <div class="agenda-col" data-date="{{ day.date | date: '%Y-%m-%d' }}">
+          <p class="agenda-col__label">{{ day_label }}</p>
+          {% if day.slots == nil or day.slots.size == 0 %}<p class="agenda-col__empty">{{ day.note | default: "Programme à venir" }}</p>{% endif %}
+          {% for slot in day.slots %}
+          {% assign a = slot.start | split: ":" %}{% assign b = slot.end | split: ":" %}
+          {% assign a_min = a[0] | times: 60 | plus: a[1] %}{% assign b_min = b[0] | times: 60 | plus: b[1] %}
+          {% assign from = a_min | minus: start_min %}{% assign len = b_min | minus: a_min %}
+          {% include agenda/type-label.html type=slot.type %}
+          {% assign sid = "s-" | append: w | append: "-" | append: forloop.parentloop.index0 | append: "-" | append: forloop.index0 %}
+          {% assign start_label = slot.start | replace: ":00", "h" | replace: ":", "h" %}
+          {% assign end_label = slot.end | replace: ":00", "h" | replace: ":", "h" %}
+          {% assign len_h = len | divided_by: 60 %}{% assign len_m = len | modulo: 60 %}
+          {% capture duration %}{% if len_h > 0 %}{{ len_h }} h{% if len_m > 0 %} {% if len_m < 10 %}0{% endif %}{{ len_m }}{% endif %}{% else %}{{ len_m }} min{% endif %}{% endcapture %}
+          <button type="button" class="agenda-slot agenda-type--{{ slot.type }}{% if len < 18 %} is-tiny{% elsif len < 40 %} is-short{% endif %}"
+                  style="--from: {{ from }}; --len: {{ len }}"
+                  data-slot="{{ sid }}" data-type="{{ slot.type }}" data-start="{{ a_min }}" data-end="{{ b_min }}"
+                  aria-haspopup="dialog"
+                  aria-label="{{ type_label }}, {{ slot.title }}, {{ day_label }}, {{ start_label }} à {{ end_label }}">
+            <span class="agenda-slot__time">{{ start_label }}</span>
+            <span class="agenda-slot__row">{% include agenda/icon.html type=slot.type %}<span class="agenda-slot__title">{{ slot.title }}</span><span class="agenda-slot__start">{{ start_label }}</span></span>
+            <span class="agenda-slot__tiny">{{ slot.title }} · {{ duration | strip }}</span>
+          </button>
+          <template id="{{ sid }}">
+            <p class="agenda-dialog__kicker">{% include agenda/icon.html type=slot.type %}{{ type_label | upcase }} · {{ day_label | upcase }}</p>
+            <h2 class="agenda-dialog__title" id="{{ sid }}-title">{{ slot.title }}</h2>
+            <p class="agenda-dialog__when"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6v6l4 2"/></svg>{{ start_label }} - {{ end_label }} · {{ duration | strip }}<span class="agenda-dialog__now">EN COURS</span></p>
+            {% if slot.description %}<p class="agenda-dialog__desc">{{ slot.description }}</p>{% endif %}
+            {% if slot.links %}
+            <div class="agenda-dialog__links">
+              {% for l in slot.links %}{% include agenda/link.html link=l primary=forloop.first %}{% endfor %}
+            </div>
+            {% endif %}
+            {% if slot.type == "live" %}<p class="agenda-dialog__replay">{% if slot.replay %}<a href="{{ slot.replay }}">Voir le replay</a>{% else %}Le replay apparaîtra ici après la séance.{% endif %}</p>{% endif %}
+          </template>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <dialog class="agenda-dialog" aria-modal="true">
+      <div class="agenda-dialog__head">
+        <div class="agenda-dialog__head-content"></div>
+        <button type="button" class="agenda-dialog__close" data-dialog-close aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="agenda-dialog__body"></div>
+      <div class="agenda-dialog__nav">
+        <button type="button" data-dialog-prev>← Créneau précédent</button>
+        <button type="button" data-dialog-next>Créneau suivant →</button>
+      </div>
+    </dialog>
+  </main>
+
+  <footer class="chapter-footer">Mickaël Lambert</footer>
+</body>
+</html>

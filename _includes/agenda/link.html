@@ -1,0 +1,30 @@
+{%- comment -%}
+  An action button in a slot's detail. include.link: {kind, id | url | code, label (optional)}.
+  kind: chapitre (id of a chapter), atelier (id of a workshop), slides, kit, video, url (url), menti (code).
+{%- endcomment -%}
+{%- assign l = include.link -%}
+{%- assign href = l.url -%}
+{%- assign text = l.label -%}
+{%- assign external = true -%}
+{%- case l.kind -%}
+{%- when "chapitre" -%}
+  {%- assign p = site.pages | where: "id", l.id | first -%}
+  {%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign external = false -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- endif -%}
+  {%- capture default_text %}Lire « {{ ptitle | default: l.id }} »{% endcapture -%}
+{%- when "atelier" -%}
+  {%- assign wpath = "/workshops/" | append: l.id | append: "/" -%}
+  {%- assign href = wpath | relative_url -%}{%- assign external = false -%}
+  {%- assign default_text = "Ouvrir l'atelier" -%}
+{%- when "slides" -%}{%- assign default_text = "Voir les slides" -%}
+{%- when "kit" -%}{%- assign default_text = "Télécharger le kit" -%}
+{%- when "video" -%}{%- assign default_text = "Voir la vidéo" -%}
+{%- when "menti" -%}
+  {%- assign href = "https://www.menti.com/" -%}
+  {%- capture default_text %}Répondre sur Mentimeter · {{ l.code }}{% endcapture -%}
+{%- else -%}{%- assign default_text = "Ouvrir le lien" -%}
+{%- endcase -%}
+<a class="agenda-action{% if include.primary %} agenda-action--primary{% endif %}" href="{{ href }}"{% if external %} target="_blank" rel="noopener"{% endif %}>
+  {% include agenda/icon.html type=l.kind %}
+  <span>{{ text | default: default_text }}</span>{% if external %}<span class="visually-hidden"> (nouvel onglet)</span>{% endif %}
+  <svg class="agenda-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+</a>
