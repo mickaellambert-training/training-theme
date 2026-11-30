@@ -305,7 +305,8 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .chapter-content .ch-figure--photo { width: fit-content; max-width: 100%; margin-inline: auto; }
 .ch-figure--photo .ch-figure__open { padding: 10px; background: #fff; border: 1px solid var(--ligne); border-radius: 8px; box-shadow: 0 2px 10px rgba(31, 42, 68, .08); transition: border-color .2s, box-shadow .2s, transform .2s; }
 .ch-figure--photo .ch-figure__open:hover { border-color: var(--accent); box-shadow: 0 8px 22px rgba(31, 42, 68, .14); transform: translateY(-2px); }
-.chapter-content .ch-figure--photo img { max-height: 420px; width: auto; border: 0; border-radius: 4px; }
+.chapter-content .ch-figure--photo :is(img, video) { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; border: 0; border-radius: 4px; }
+.ch-figure--photo .ch-figure__open:has(video) { cursor: default; }
 .ch-figure--photo figcaption { text-align: center; }
 @media (prefers-reduced-motion: reduce) { .ch-figure--photo .ch-figure__open { transition: none; } .ch-figure--photo .ch-figure__open:hover { transform: none; } }
 @media print { .ch-figure--photo .ch-figure__open { box-shadow: none; } }

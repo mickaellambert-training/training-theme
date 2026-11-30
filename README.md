@@ -74,6 +74,8 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Chapter cards | ` ```chapters ` with one chapter `id` per line; anything after `#` is a comment (write the title there). Each card shows the book and position, duration, title and hook of the linked chapter, read from a JSON index of the site's chapters that the layout writes. An unknown id shows its comment (or the id) and "Chapitre à venir" (not a link). |
 | Brief | ` ```brief ` with `from:`, `message:` (repeatable), `mockup: path \| label` (repeatable), `kit: path \| label`, then `- ` lines for the details. Mockups are cropped thumbnails that open in a new tab. |
 
+Photos, screenshots and GIFs alone in their paragraph get a photo frame and open full size on click (SVG diagrams stay flat). A screen recording is lighter as an MP4 than as a GIF: write `<figure class="ch-figure ch-figure--photo"><div class="ch-figure__open"><video src="images/x.mp4" autoplay loop muted playsinline aria-label="…"></video></div></figure>`.
+
 Images and downloads: put them in `images/` and `files/` next to the chapter's `index.md` and link them relatively (`images/x.png`, `files/kit.zip`). The layout rewrites these paths to the chapter's folder, since its address (`permalink`) is not its folder.
 
 Inline formatting inside components: `` `code` ``, `**bold**`, `*italic*`, `[link](https://…)` or `[link](images/…)` / `[link](files/…)` (resolved from the chapter's folder).
