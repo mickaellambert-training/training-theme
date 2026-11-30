@@ -447,7 +447,7 @@ document.addEventListener('click', (e) => {
   const run = e.target.closest('[data-run]');
   if (run) { const p = run.closest('.ch-play'); if (p.dataset.lang === 'js') runJs(p); else runInWorker(p); }
   const reset = e.target.closest('[data-reset]');
-  if (reset) { const p = reset.closest('.ch-play'); p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; paintEditor(p); if (p.classList.contains('ch-play--preview')) renderPreview(p); else clearConsole(p); }
+  if (reset) { const p = reset.closest('.ch-play'); p._store = {}; p.querySelector('textarea').value = p.querySelector('textarea').defaultValue; paintEditor(p); if (p.classList.contains('ch-play--preview')) renderPreview(p); else clearConsole(p); }
   const tab = e.target.closest('[role="tab"]');
   if (tab) selectTab(tab);
 });
@@ -502,26 +502,85 @@ document.addEventListener('change', (e) => {
 const clearConsole = (p) => p.querySelectorAll('.ch-play__console > :not(.ch-label)').forEach((n) => n.remove());
 
 // Exécute le JavaScript dans une iframe isolée (sandbox), sans accès à la page.
+// localStorage dans un bac à sable : l'iframe isolée n'y a pas droit (origine opaque), on le remplace par un stockage
+// en mémoire, propre à chaque bac à sable. Il survit d'une exécution à l'autre, comme après un rechargement de page,
+// et « Réinitialiser » le vide. Les données remontent à la page par postMessage.
+const storeOf = (p) => {
+  if (!p.dataset.store) p.dataset.store = Math.random().toString(36).slice(2);
+  p._store ??= {};
+  return p._store;
+};
+const storageShim = (channel, store) => `<script>(() => {
+  const data = ${JSON.stringify(store).replace(/</g, '\\u003c')};
+  const sync = () => parent.postMessage({ storage: ${JSON.stringify(channel)}, data }, '*');
+  const has = (k) => Object.prototype.hasOwnProperty.call(data, k);
+  const storage = {
+    getItem: (k) => (has(String(k)) ? data[String(k)] : null),
+    setItem: (k, v) => { data[String(k)] = String(v); sync(); },
+    removeItem: (k) => { delete data[String(k)]; sync(); },
+    clear: () => { Object.keys(data).forEach((k) => delete data[k]); sync(); },
+    key: (i) => Object.keys(data)[i] ?? null,
+    get length() { return Object.keys(data).length; },
+  };
+  try { Object.defineProperty(window, 'localStorage', { value: storage, configurable: true }); } catch (e) {}
+})();<\/script>`;
+window.addEventListener('message', (ev) => {
+  const channel = ev.data?.storage; if (!channel || ev.data.id) return;
+  const p = [...document.querySelectorAll('.ch-play[data-store]')].find((n) => n.dataset.store === channel);
+  const frame = p?.querySelector('.ch-play__preview iframe');
+  if (frame && ev.source === frame.contentWindow) p._store = ev.data.data;
+});
+
+// JavaScript : le code s'exécute dans une iframe isolée, comme une fonction async (await permis).
+// La console reste ouverte tant qu'il reste un minuteur ou une requête en cours, au plus 10 secondes.
 function runJs(p) {
   clearConsole(p);
+  p._stopRun?.();
   const out = p.querySelector('.ch-play__console');
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts'); frame.hidden = true;
   const id = Math.random().toString(36).slice(2);
+  let limit = null;
+  const stop = (message) => {
+    window.removeEventListener('message', listener); clearTimeout(limit); frame.remove(); p._stopRun = null;
+    if (message) out.insertAdjacentHTML('beforeend', `<span class="err">${escapeHtml(message)}</span>`);
+  };
   const listener = (ev) => {
-    if (ev.source !== frame.contentWindow || ev.data?.id !== id) return;
-    if (ev.data.done) { window.removeEventListener('message', listener); frame.remove(); return; }
+    if (ev.source !== frame.contentWindow) return;
+    if (ev.data?.storage === id) { p._store = ev.data.data; return; }
+    if (ev.data?.id !== id) return;
+    if (ev.data.done) { stop(); return; }
     out.insertAdjacentHTML('beforeend', `<span class="${ev.data.error ? 'err' : 'out'}">${escapeHtml(ev.data.text)}</span>`);
   };
   window.addEventListener('message', listener);
+  p._stopRun = stop;
+  limit = setTimeout(() => stop('Arrêté au bout de 10 secondes : un minuteur qui tourne encore, ou une requête trop longue ?'), 10000);
   const code = JSON.stringify(`${setupOf(p)}\n${p.querySelector('textarea').value}`);
-  frame.srcdoc = `<script>
-    const send = (text, error) => parent.postMessage({ id: ${JSON.stringify(id)}, text, error }, '*');
+  frame.srcdoc = `${storageShim(id, storeOf(p))}<script>
+    const ID = ${JSON.stringify(id)};
+    const send = (text, error) => parent.postMessage({ id: ID, text, error }, '*');
     const fmt = (v) => typeof v === 'string' ? v : (() => { try { return JSON.stringify(v); } catch { return String(v); } })();
-    console.log = (...a) => send(a.map(fmt).join(' '));
-    console.error = (...a) => send(a.map(fmt).join(' '), true);
-    try { new Function(${code})(); } catch (e) { send(e.name + ' : ' + e.message, true); }
-    parent.postMessage({ id: ${JSON.stringify(id)}, done: true }, '*');
+    console.log = console.info = console.table = (...a) => send(a.map(fmt).join(' '));
+    console.error = console.warn = (...a) => send(a.map(fmt).join(' '), true);
+    const errorText = (e) => (e && e.name ? e.name + ' : ' + e.message : String(e));
+    // Le travail en attente : minuteurs et requêtes. L'exécution est finie quand il n'en reste plus.
+    const st = setTimeout, ct = clearTimeout, si = setInterval, ci = clearInterval, nativeFetch = fetch;
+    const live = new Set(); let busy = 0; let mainDone = false; let idle = null;
+    const settle = () => { ct(idle); if (mainDone && !live.size && !busy) idle = st(() => parent.postMessage({ id: ID, done: true }, '*'), 50); };
+    window.setTimeout = (fn, ms, ...a) => { const t = st(() => { live.delete(t); try { fn(...a); } finally { settle(); } }, ms); live.add(t); return t; };
+    window.clearTimeout = (t) => { live.delete(t); ct(t); settle(); };
+    window.setInterval = (fn, ms, ...a) => { const t = si(fn, ms, ...a); live.add(t); return t; };
+    window.clearInterval = (t) => { live.delete(t); ci(t); settle(); };
+    const track = (promise) => { busy++; return promise.finally(() => { busy--; st(settle, 0); }); };
+    window.fetch = (...a) => track(nativeFetch(...a));
+    for (const m of ['json', 'text', 'blob']) { const native = Response.prototype[m]; Response.prototype[m] = function () { return track(native.call(this)); }; }
+    window.addEventListener('error', (e) => { e.preventDefault(); send(e.error ? errorText(e.error) : e.message, true); });
+    window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); send(errorText(e.reason), true); settle(); });
+    const AsyncFunction = (async () => {}).constructor;
+    (async () => {
+      try { await new AsyncFunction(${code})(); } catch (e) { send(errorText(e), true); }
+      mainDone = true; settle();
+    })();
   <\/script>`;
   document.body.append(frame);
 }
@@ -576,8 +635,8 @@ const renderPreview = (p) => {
   const dom = p.dataset.lang === 'dom';
   const [html, css] = p.dataset.lang === 'css' ? [setup, code] : dom ? [setup, ''] : [code, setup];
   // DOM : le script de l'apprenant s'exécute après le HTML ; une erreur s'affiche en bas de l'aperçu.
-  const script = dom ? `<script>window.addEventListener('error', (e) => { const b = document.createElement('p'); b.textContent = 'Erreur : ' + e.message; b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 12px;background:#4A2533;color:#F5B5B5;font:14px/1.4 ui-monospace,monospace'; document.body.append(b); });<\/script><script>${code.replace(/<\/script/gi, '<\\/script')}<\/script>` : '';
-  frame.srcdoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${new URL(chapterDir || './', location.href).href}"><style>body{font-family:system-ui,sans-serif;margin:16px;line-height:1.5}img{max-width:100%}</style><style>${css}</style></head><body>${html}${script}${PREVIEW_LINKS}</body></html>`;
+  const script = dom ? `<script>const showError = (m) => { const b = document.createElement('p'); b.textContent = 'Erreur : ' + m; b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 12px;background:#4A2533;color:#F5B5B5;font:14px/1.4 ui-monospace,monospace'; document.body.append(b); }; window.addEventListener('error', (e) => showError(e.message)); window.addEventListener('unhandledrejection', (e) => showError(e.reason && e.reason.message ? e.reason.message : String(e.reason)));<\/script><script>${code.replace(/<\/script/gi, '<\\/script')}<\/script>` : '';
+  frame.srcdoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${new URL(chapterDir || './', location.href).href}"><style>body{font-family:system-ui,sans-serif;margin:16px;line-height:1.5}img{max-width:100%}</style><style>${css}</style>${dom ? (storeOf(p), storageShim(p.dataset.store, p._store)) : ''}</head><body>${html}${script}${PREVIEW_LINKS}</body></html>`;
 };
 document.querySelectorAll('.ch-play--preview').forEach((p) => {
   renderPreview(p);
