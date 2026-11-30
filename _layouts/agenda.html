@@ -46,25 +46,32 @@
       {% if s.hook %}<p class="chapter-hook">{{ s.hook }}</p>{% endif %}
     </div>
     {% if s.facts %}
-    <dl class="chapter-facts agenda-facts">
-      {% for f in s.facts %}<dt>{{ f.label }}</dt><dd>{{ f.value }}</dd>{% endfor %}
+    <dl class="agenda-facts">
+      {% for f in s.facts %}
+      <div class="agenda-fact">
+        <span class="agenda-fact__icon">{% include agenda/icon.html type=f.icon %}</span>
+        <dt>{{ f.label }}</dt>
+        <dd>{% if f.url %}<a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.value }}<span class="visually-hidden"> (nouvel onglet)</span></a>{% else %}{{ f.value }}{% endif %}</dd>
+      </div>
+      {% endfor %}
     </dl>
     {% endif %}
   </section>
 
   <main id="contenu" class="agenda" style="--agenda-hours: {{ span_hours }}" data-start="{{ start_min }}" data-end="{{ end_min }}">
     <div class="agenda-toolbar">
+      <span class="agenda-toolbar__cal">{% include agenda/icon.html type="calendar" %}</span>
       <h2 class="agenda-toolbar__label" aria-live="polite">{{ s.weeks[0].label }}</h2>
       <div class="agenda-toolbar__nav" hidden>
         <button type="button" class="agenda-btn agenda-btn--icon" data-week-prev aria-label="Semaine précédente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <button type="button" class="agenda-btn agenda-btn--icon" data-week-next aria-label="Semaine suivante"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button type="button" class="agenda-btn agenda-btn--link" data-today>Aujourd'hui</button>
+        <button type="button" class="agenda-btn agenda-btn--link" data-today>{% include agenda/icon.html type="target" %}Aujourd'hui</button>
       </div>
-      {% if s.note %}<p class="agenda-toolbar__note">{{ s.note }}</p>{% endif %}
+      {% if s.note %}<p class="agenda-toolbar__note">{% include agenda/icon.html type="info" %}{{ s.note }}</p>{% endif %}
     </div>
 
     <div class="agenda-legend" role="group" aria-label="Filtrer par type de créneau">
-      <span class="agenda-legend__label">TYPES</span>
+      <span class="agenda-legend__label">{% include agenda/icon.html type="filter" %}TYPES</span>
       {% assign type_ids = "exploration,cours,atelier,live,projet,evaluation,pause" | split: "," %}
       {% for tid in type_ids %}
       {% include agenda/type-label.html type=tid %}
@@ -129,7 +136,7 @@
               {% for l in slot.links %}{% include agenda/link.html link=l primary=forloop.first %}{% endfor %}
             </div>
             {% endif %}
-            {% if slot.type == "live" %}<p class="agenda-dialog__replay">{% if slot.replay %}<a href="{{ slot.replay }}">Voir le replay</a>{% else %}Le replay apparaîtra ici après la séance.{% endif %}</p>{% endif %}
+            {% if slot.type == "live" %}<p class="agenda-dialog__live">{% include agenda/icon.html type="teams" %}<span>Rendez-vous sur Teams : je partage mon écran, vous posez vos questions en direct.{% if s.teams %} <a href="{{ s.teams }}" target="_blank" rel="noopener">Rejoindre la réunion<span class="visually-hidden"> (nouvel onglet)</span></a>{% endif %}</span></p>{% endif %}
           </template>
           {% endfor %}
         </div>
@@ -144,6 +151,7 @@
         <button type="button" class="agenda-dialog__close" data-dialog-close aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="agenda-dialog__body"></div>
+      <p class="visually-hidden agenda-dialog__status" role="status" aria-live="polite"></p>
       <div class="agenda-dialog__nav">
         <button type="button" data-dialog-prev>← Créneau précédent</button>
         <button type="button" data-dialog-next>Créneau suivant →</button>

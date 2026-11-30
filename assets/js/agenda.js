@@ -118,6 +118,17 @@
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { if (open) open.focus(); open = null; });
 
+  // Copier un code (Mentimeter) en un clic.
+  dialog.addEventListener('click', async (e) => {
+    const b = e.target.closest('.agenda-copy');
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (err) { return; }
+    b.classList.add('is-copied');
+    const live = dialog.querySelector('.agenda-dialog__status');
+    if (live) live.textContent = 'Code copié';
+    setTimeout(() => b.classList.remove('is-copied'), 2000);
+  });
+
   nav.hidden = false;
   root.classList.add('is-ready');
   small.addEventListener('change', () => showDay(defaultDay()));
