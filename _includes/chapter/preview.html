@@ -1,0 +1,13 @@
+{% comment %}
+  Ateliers : le résultat (ou le point de départ) montré dès l'ouverture. Champs : preview (image dans le dossier de la page), preview_alt, preview_label.
+{% endcomment %}
+{% if page.preview %}
+{%- assign page_dir = page.path | split: "/" | pop | join: "/" | prepend: "/" | append: "/" | relative_url -%}
+<section class="chapter-preview" aria-labelledby="preview-label">
+  <p class="ch-label" id="preview-label">{{ page.preview_label | default: 'CE QUE VOUS ALLEZ CONSTRUIRE' }}</p>
+  <figure>
+    <a href="{{ page_dir }}{{ page.preview }}" target="_blank" rel="noopener"><img src="{{ page_dir }}{{ page.preview }}" alt="{{ page.preview_alt }}"></a>
+    <figcaption><a href="{{ page_dir }}{{ page.preview }}" target="_blank" rel="noopener">Ouvrir en grand<span class="visually-hidden"> (nouvel onglet)</span></a></figcaption>
+  </figure>
+</section>
+{% endif %}

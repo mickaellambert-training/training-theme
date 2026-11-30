@@ -14,10 +14,11 @@
   <link rel="stylesheet" href="{{ '/assets/css/chapter.css?v=' | append: version | relative_url }}">
   <script src="{{ '/assets/js/chapter/chapter.js?v=' | append: version | relative_url }}" type="module"></script>
 </head>
-<body class="chapter">
+<body class="chapter{% if page.kind == 'workshop' %} is-workshop{% endif %}">
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   {% include chapter/header.html %}
   {% include chapter/opening.html %}
+  {% include chapter/preview.html %}
 
   <div class="chapter-layout">
     {% include chapter/rail.html %}

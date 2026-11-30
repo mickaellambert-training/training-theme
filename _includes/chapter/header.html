@@ -2,7 +2,7 @@
   <div class="chapter-header__inner">
     <a class="chapter-brand" href="{{ '/' | relative_url }}">
       <span class="chapter-brand__mark">m<span>/</span>l</span>
-      <span>Chapitres</span>
+      <span>{% if page.kind == 'workshop' %}Ateliers{% else %}Chapitres{% endif %}</span>
     </a>
     {% assign plain_title = page.title | replace: '*', '' %}
     <nav class="chapter-breadcrumb" aria-label="Fil d'Ariane">

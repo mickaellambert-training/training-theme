@@ -381,8 +381,10 @@ if (main) {
   const toc = document.querySelector('[data-toc]');
   if (toc) {
     let n = 0;
-    for (const h of main.querySelectorAll('h2')) {
+    // Un h1 dans le texte est une partie (ateliers) : il s'affiche comme intertitre du sommaire et la numérotation repart à 1.
+    for (const h of main.querySelectorAll(':scope > h1, h2')) {
       if (!h.id) h.id = h.textContent.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+      if (h.tagName === 'H1') { n = 0; toc.insertAdjacentHTML('beforeend', `<li class="chapter-toc__part">${escapeHtml(h.textContent.trim())}</li>`); continue; }
       const isMission = !!h.closest('.ch-mission');
       const numbered = !h.classList.contains('no-number') && !isMission;
       if (numbered) n++;

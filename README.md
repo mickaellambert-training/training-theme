@@ -285,6 +285,20 @@ Inline formatting inside components: `` `code` ``, `**bold**`, `*italic*`, `[lin
 
 In an HTML or CSS playground preview, links stay in the preview: an anchor (`#id`) scrolls to its target, any other link only shows where it leads. A form is checked by the browser (required fields, types), then not sent: the preview shows the `name = value` pairs it would send.
 
+## Workshops in the chapter layout
+
+Workshops use the same `chapter` layout as chapters, with `kind: workshop` in the front matter (or as a default for the `workshops` folder in `_config.yml`). The page type sets the accent colour: blue for chapters (learning alone), orange for workshops (practising together), like the session agenda.
+
+What changes with `kind: workshop`:
+
+- header label "Ateliers", kicker "ATELIER" with a wrench icon, table of contents "DANS CET ATELIER";
+- the facts show `format` (default "En groupe, guidé") instead of the validation;
+- `preview` (an image in the page folder), `preview_alt` and `preview_label` (default "CE QUE VOUS ALLEZ CONSTRUIRE") show the result, or the starting point, right under the opening;
+- a `#` heading inside the text is a part (for example one part per day): a band in the text, a sub-heading in the table of contents, and the step numbers restart at 1;
+- `prerequisites` lists the chapters to read before (in the rail).
+
+Plain `<details markdown="1">` blocks (step solutions), `{: .alert-info }` and `---` are styled in both kinds of pages.
+
 ## Deploy
 
 Deployment on Github Pages is done via the **Settings** > **Pages** tab of a Github repository.  
