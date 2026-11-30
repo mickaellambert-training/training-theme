@@ -117,6 +117,7 @@
             <span class="agenda-slot__time">{{ start_label }}</span>
             <span class="agenda-slot__row">{% include agenda/icon.html type=slot.type %}<span class="agenda-slot__title">{{ slot.title }}</span><span class="agenda-slot__start">{{ start_label }}</span></span>
             <span class="agenda-slot__tiny">{{ slot.title }} · {{ duration | strip }}</span>
+            <span class="agenda-slot__meta">{{ start_label }} - {{ end_label }} · {{ duration | strip }}</span>
           </button>
           <template id="{{ sid }}">
             <p class="agenda-dialog__kicker">{% include agenda/icon.html type=slot.type %}{{ type_label | upcase }} · {{ day_label | upcase }}</p>

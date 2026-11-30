@@ -60,7 +60,7 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 /* Un créneau : placé selon son heure, une heure = --hour */
 .agenda-slot { position: absolute; left: 3px; right: 3px; top: calc(var(--from) / 60 * var(--hour) + var(--top) + 1px); height: calc(var(--len) / 60 * var(--hour) - 3px); box-sizing: border-box; display: block; padding: 9px 10px 12px; border: 0; border-radius: 4px; overflow: hidden; font: inherit; text-align: left; cursor: pointer; }
 .agenda-slot:hover { filter: brightness(.94); }
-.agenda-slot__time, .agenda-slot__tiny { display: none; }
+.agenda-slot__time, .agenda-slot__tiny, .agenda-slot__meta { display: none; }
 .agenda-slot__row { display: flex; align-items: flex-start; gap: 6px; }
 .agenda-slot__row .agenda-icon { width: 13px; height: 13px; margin-top: 3px; }
 .agenda-slot__title { min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
@@ -96,6 +96,8 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 .chapter .agenda-action { color: var(--encre); }
 .agenda-action .agenda-icon { width: 18px; height: 18px; }
 .agenda-action:hover { filter: brightness(.94); }
+.chapter .agenda-action:hover { color: var(--encre); }
+.chapter .agenda-action--primary:hover { color: #FFFFFF; }
 .chapter .agenda-action--primary, .agenda-action--primary { background: var(--orange-texte); border-color: var(--orange-texte); color: #FFFFFF; }
 .agenda-dialog__replay { margin: 24px 0 0; padding: 14px 16px; border-radius: 4px; background: var(--creme-fonce); font-size: 15px; color: var(--encre-douce); }
 .agenda-dialog__nav { display: flex; border-top: 1px solid var(--ligne); }
@@ -134,6 +136,9 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
   .agenda-slot__title { font-size: 17px; -webkit-line-clamp: 3; }
   .agenda-slot.is-short .agenda-slot__title { -webkit-line-clamp: 2; }
   .agenda-slot__start { display: none; }
+  .agenda-slot__meta { display: block; margin: 3px 0 0 19px; font-size: 14px; }
+  .agenda-slot.is-short .agenda-slot__meta { display: none; }
+  .agenda-slot.is-tiny .agenda-slot__meta { display: none; }
   .agenda-slot { overflow: visible; }
   .agenda-now { position: relative; top: auto; left: auto; right: auto; flex: none; margin: 4px 0 4px 56px; }
   .agenda-dialog { width: 100%; max-width: 100%; max-height: 80vh; margin: auto 0 0; border-radius: 8px 8px 0 0; }
