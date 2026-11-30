@@ -297,7 +297,7 @@ function playground(div) {
     ${setup ? `<details class="ch-play__setup"><summary>${icon('chevron')}<span>${SETUP_LABEL[lang]}</span></summary><pre class="ch-play__hl-static"><code>${colorize(setup, SETUP_LANG[lang] || lang) ?? escapeHtml(setup)}</code></pre></details>` : ''}
     <div class="ch-play__body">
       <div class="ch-play__editor"><pre class="ch-play__hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code ${lang === 'dom' ? 'JavaScript' : lang.toUpperCase()} à modifier">${escapeHtml(code)}</textarea></div>
-      <div class="ch-play__preview"><span class="ch-label">APERÇU</span><iframe sandbox="allow-scripts allow-forms" title="Aperçu du résultat" loading="lazy"></iframe></div>
+      <div class="ch-play__preview"><span class="ch-label">APERÇU</span><iframe sandbox="allow-scripts allow-forms" allow="geolocation" title="Aperçu du résultat" loading="lazy"></iframe></div>
     </div>
     <div class="ch-play__actions"><span>${lang === 'dom' ? 'Ton script s\'exécute sur la page à chaque modification.' : 'L\'aperçu se met à jour pendant que tu tapes.'}</span><button type="button" class="ch-btn ch-btn--ghost" data-reset>Réinitialiser</button></div>
   </section>`;
@@ -538,7 +538,7 @@ function runJs(p) {
   p._stopRun?.();
   const out = p.querySelector('.ch-play__console');
   const frame = document.createElement('iframe');
-  frame.setAttribute('sandbox', 'allow-scripts'); frame.hidden = true;
+  frame.setAttribute('sandbox', 'allow-scripts'); frame.setAttribute('allow', 'geolocation'); frame.hidden = true;
   const id = Math.random().toString(36).slice(2);
   let limit = null;
   const stop = (message) => {
@@ -573,6 +573,11 @@ function runJs(p) {
     window.clearInterval = (t) => { live.delete(t); ci(t); settle(); };
     const track = (promise) => { busy++; return promise.finally(() => { busy--; st(settle, 0); }); };
     window.fetch = (...a) => track(nativeFetch(...a));
+    // Geolocation answers later too: wait for it like a request.
+    if (navigator.geolocation) {
+      const geo = navigator.geolocation, nativeGet = geo.getCurrentPosition.bind(geo);
+      geo.getCurrentPosition = (ok, ko, options) => { busy++; const done = (fn) => (v) => { busy--; try { fn && fn(v); } finally { st(settle, 0); } }; nativeGet(done(ok), done(ko), options); };
+    }
     for (const m of ['json', 'text', 'blob']) { const native = Response.prototype[m]; Response.prototype[m] = function () { return track(native.call(this)); }; }
     window.addEventListener('error', (e) => { e.preventDefault(); send(e.error ? errorText(e.error) : e.message, true); });
     window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); send(errorText(e.reason), true); settle(); });
