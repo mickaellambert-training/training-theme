@@ -1,7 +1,7 @@
 {%- comment -%}
   An action button in a slot's detail, always opened in a new tab (the agenda stays open).
   include.link: {kind, id | url | code, label (optional)}.
-  kind: chapitre (id of a chapter), atelier (id of a workshop), slides, kit, video, url (url), menti (code), teams (url).
+  kind: chapitre (id of a chapter), projet (id of a project page or step), atelier (id of a workshop), slides, kit, video, url (url), menti (code), teams (url).
 {%- endcomment -%}
 {%- assign l = include.link -%}
 {%- assign href = l.url -%}
@@ -11,6 +11,10 @@
   {%- assign p = site.pages | where: "id", l.id | first -%}
   {%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- endif -%}
   {%- capture default_text %}Lire « {{ ptitle | default: l.id }} »{% endcapture -%}
+{%- when "projet" -%}
+  {%- assign p = site.pages | where: "id", l.id | first -%}
+  {%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- endif -%}
+  {%- if p.step > 0 -%}{%- capture default_text %}Étape {{ p.step }} : {{ ptitle }}{% endcapture -%}{%- else -%}{%- capture default_text %}Ouvrir le projet « {{ ptitle | default: l.id }} »{% endcapture -%}{%- endif -%}
 {%- when "atelier" -%}
   {%- assign wpath = "/workshops/" | append: l.id | append: "/" -%}
   {%- assign href = wpath | relative_url -%}

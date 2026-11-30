@@ -10,7 +10,7 @@ The Jekyll theme of my private training site (formation.mickaellambert.fr, Cloud
 
 | Layout | Used for |
 | --- | --- |
-| `chapter` | Chapters (`/chapters/<id>/`, blue accent) and workshops (`/workshops/<id>/`, `kind: workshop`, orange accent). |
+| `chapter` | Chapters (`/chapters/<id>/`, blue accent), workshops (`/workshops/<id>/`, `kind: workshop`, orange accent) and projects (`/projects/<project>/<step>/`, `kind: project`, amber accent). |
 | `minimal` | Simple pages: the site home page, this documentation. Header band, then the Markdown content in the reading column. |
 | `agenda` | A session agenda (`session: <code>` in the front matter, data in the site's `_data/sessions/<code>.yml`): week grid, filter by slot type, "now" line, slot detail in a `<dialog>`, one day at a time on phones. `assets/css/agenda.css`, `assets/js/agenda.js`. Data format: see the comments at the top of a session file. |
 
@@ -95,6 +95,24 @@ What changes with `kind: workshop`:
 - `prerequisites` lists the chapters to read before (in the rail).
 
 Plain `<details markdown="1">` blocks (step solutions), `{: .alert-info }` and `---` are styled in both kinds of pages.
+
+## Projects in the chapter layout
+
+A project is the common thread of a session (for example the 404 Burger page, built from the first HTML tag to the JavaScript). It is not a chapter: a chapter teaches one notion, a project step says what to build and links to the chapters that teach the notions. Learners open only the step of the day, never the whole project at once.
+
+A project is a folder `projects/<project>/` with one page per step, all with `kind: project` (a default for the `projects` folder in `_config.yml`) and the same `project: <project>` key:
+
+- `index.md`, `step: 0`: the overview (brief, mockups, starter kit). Its images and files sit next to it.
+- `NN-slug/index.md`, `step: N`: one step, with its own objectives, quiz, mission and solution, like a chapter. Give it an `id` (`<project>-NN`) and a `permalink` (`/projects/<project>/NN-slug/`).
+
+What changes with `kind: project`:
+
+- amber accent (the colour of the "Fil rouge" slot in the agenda), "Projets" in the header, the project title in the breadcrumb;
+- the kicker shows `PROJET · ÉTAPE NN / TT` and a progress bar, without the titles of the next steps;
+- the rail links back to the overview ("LE PROJET");
+- the bottom navigation goes to the previous and the next step only.
+
+In an agenda, link a step with `kind: projet` and the step's `id`: the button reads « Étape N : title ».
 
 ## Deploy
 

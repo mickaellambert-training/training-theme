@@ -2,11 +2,11 @@
   <div class="chapter-header__inner">
     <a class="chapter-brand" href="{{ '/' | relative_url }}">
       <span class="chapter-brand__mark">m<span>/</span>l</span>
-      <span>{% if page.kind == 'workshop' %}Ateliers{% else %}Chapitres{% endif %}</span>
+      <span>{% if page.kind == 'workshop' %}Ateliers{% elsif page.kind == 'project' %}Projets{% else %}Chapitres{% endif %}</span>
     </a>
     {% assign plain_title = page.title | replace: '*', '' %}
     <nav class="chapter-breadcrumb" aria-label="Fil d'Ariane">
-      {% if page.category %}<span>{{ site.data.categories[page.category] | default: page.category }}</span><span aria-hidden="true">/</span>{% endif %}
+      {% if page.kind == 'project' and page.step > 0 %}{% assign project_home = site.pages | where: "project", page.project | where: "step", 0 | first %}{% if project_home %}<a href="{{ project_home.url | relative_url }}">{{ project_home.title | replace: '*', '' }}</a><span aria-hidden="true">/</span>{% endif %}{% elsif page.category %}<span>{{ site.data.categories[page.category] | default: page.category }}</span><span aria-hidden="true">/</span>{% endif %}
       <span aria-current="page">{{ plain_title }}</span>
     </nav>
   </div>

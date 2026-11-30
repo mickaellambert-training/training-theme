@@ -12,3 +12,15 @@
   </nav>
   {% endif %}
 {% endif %}
+{% if page.kind == 'project' %}
+  {% assign project_pages = site.pages | where: "project", page.project | sort: "step" %}
+  {% assign prev_q = nil %}{% assign next_q = nil %}
+  {% for p in project_pages %}
+    {% if p.step < page.step %}{% assign prev_q = p %}{% endif %}
+    {% if p.step > page.step and next_q == nil %}{% assign next_q = p %}{% endif %}
+  {% endfor %}
+  <nav class="chapter-next" aria-label="Et après ?">
+    {% if prev_q %}<a class="chapter-next__prev" href="{{ prev_q.url | relative_url }}"><span>{% if prev_q.step == 0 %}← LE BRIEF{% else %}← ÉTAPE {{ prev_q.step }}{% endif %}</span>{{ prev_q.title | replace: '*', '' }}</a>{% else %}<span></span>{% endif %}
+    {% if next_q %}<a class="chapter-next__next" href="{{ next_q.url | relative_url }}"><span>{% if page.step == 0 %}COMMENCER →{% else %}ÉTAPE {{ next_q.step }} →{% endif %}</span>{{ next_q.title | replace: '*', '' }}</a>{% endif %}
+  </nav>
+{% endif %}

@@ -410,6 +410,8 @@ html { scroll-behavior: smooth; }
 /* ---------- Ateliers ---------- */
 /* Même cadre que les chapitres, accent orange, libellé « Atelier », résultat montré en ouverture, parties numérotées. */
 body.chapter.is-workshop { --accent: var(--orange); --accent-texte: var(--orange-texte); --accent-fonce: var(--orange-fonce); }
+/* Projets fil rouge : le jaune du créneau Fil rouge de l'agenda, foncé pour rester lisible (texte blanc sur l'accent 4,9:1, accent-texte sur crème 6,5:1). */
+body.chapter.is-project { --accent: #A16207; --accent-texte: #854D0E; --accent-fonce: #713F12; }
 .chapter-kicker__type { display: inline-flex; align-items: center; gap: 8px; }
 .chapter-kicker__type svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chapter-preview { max-width: 1280px; margin: 0 auto; padding: 40px 32px 0; }
