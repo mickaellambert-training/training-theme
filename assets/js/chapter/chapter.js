@@ -271,7 +271,8 @@ const handlers = {
 // Syntaxe : ```playground, puis {: runtime="python"} ou {: runtime="sql"} si ce n'est pas du JS ; une ligne repo: ouvre un projet StackBlitz.
 // Une ligne --- sépare le code de départ (exécuté avant, affiché en lecture seule) du code de l'apprenant.
 const RUNTIMES = ['js', 'python', 'sql'];
-const SETUP_LABEL = { js: 'Code préparé pour toi', python: 'Code préparé pour toi', sql: 'La base de départ', html: 'Le CSS préparé pour toi', css: 'Le HTML de l\'exercice' };
+// Neutral wording: chapters say « tu », workshops say « vous ».
+const SETUP_LABEL = { js: 'Code déjà prêt', python: 'Code déjà prêt', sql: 'La base de départ', html: 'Le CSS déjà prêt', css: 'Le HTML de l\'exercice' };
 // HTML et CSS : pas d'exécution, un aperçu qui se met à jour pendant la frappe.
 const PREVIEWS = ['html', 'css'];
 function playground(div) {
