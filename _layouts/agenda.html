@@ -136,6 +136,8 @@
             <h2 class="agenda-dialog__title" id="{{ sid }}-title">{{ slot.title }}</h2>
             <p class="agenda-dialog__when"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6v6l4 2"/></svg>{{ start_label }} - {{ end_label }} · {{ duration | strip }}<span class="agenda-dialog__now">EN COURS</span></p>
             {% if slot.description %}<p class="agenda-dialog__desc">{{ slot.description }}</p>{% endif %}
+            {% if slot.read %}<p class="agenda-dialog__label">À lire</p><ul class="agenda-dialog__list">{% for r in slot.read %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+            {% if slot.questions %}<p class="agenda-dialog__label">Les questions, à répondre dans le chat</p><ol class="agenda-dialog__list">{% for q in slot.questions %}<li>{{ q }}</li>{% endfor %}</ol>{% endif %}
             {% if slot.links %}
             <div class="agenda-dialog__links">
               {% for l in slot.links %}{% include agenda/link.html link=l primary=forloop.first %}{% endfor %}
