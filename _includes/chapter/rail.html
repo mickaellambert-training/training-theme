@@ -45,7 +45,7 @@
         {% assign type_label = r.type %}
         {% for t in types %}{% assign kv = t | split: ":" %}{% if kv[0] == r.type %}{% assign type_label = kv[1] %}{% endif %}{% endfor %}
         {% assign host = r.url | split: '/' %}
-        <li><a href="{{ r.url }}">{{ r.title }}</a><span>{{ type_label }} · {{ host[2] | remove: 'www.' }}</span></li>
+        <li><a href="{{ r.url }}">{{ r.title | escape }}</a><span>{{ type_label }} · {{ host[2] | remove: 'www.' }}</span></li>
       {% endfor %}
     </ul>
   </section>
