@@ -41,9 +41,9 @@ GitHub Pages does not allow custom Jekyll plugins, so components are written as 
 | `level` | `beginner` \| `intermediate` \| `advanced` | |
 | `duration` | `2h` | |
 | `book`, `order` | `js-basics`, `6` | "Chapitre 06 / 09", previous and next chapter. |
-| `prerequisites` | `[js-variables]` | Chapter ids, linked in the left rail. |
-| `objectives` | list | Left rail. |
-| `resources` | `{ title, url, type }` (`doc`, `article`, `video`, `tool`, `course`) | "Pour aller plus loin" box. |
+| `prerequisites` | `[js-variables]` | Chapter ids, linked in the chapter facts ("Avant"), next to the duration and level. |
+| `objectives` | list | Left rail, under the table of contents: always visible while reading. |
+| `resources` | `{ title, url, type }` (`doc`, `article`, `video`, `tool`, `course`) | "Ressources pour aller plus loin" box at the end of the chapter (links open in a new tab). |
 | `validation` | `self` \| `trainer` | `trainer` shows the "Rendre mon chapitre" button. |
 | `deliverable` | `repo` \| `url` \| `text` \| `image` \| `file` | Passed to the submission form. |
 | `language` | `fr` | |
@@ -60,7 +60,7 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Terminal | ` ```terminal `: lines starting with `$` are commands, others are output. |
 | Image with caption | `![alt](image.png "Caption")` |
 | Key sentence | ` ```quote ` with the sentence, then a line `caption: …` |
-| Side note (margin) | ` ```note ` ("À savoir") or ` ```fun-fact ` ("Le savais-tu ?") |
+| Side note (margin) | ` ```note ` ("À savoir") or ` ```fun-fact ` ("Le savais-tu ?"). From 1280 px wide, a note written right after a paragraph or a list moves into the right margin, level with it; after a full-width block (code, playground…) it stays in the text. |
 | Warning | ` ```warning ` |
 | Tip | ` ```tip ` |
 | Common mistake | Two code blocks: the first followed by `{: .bad}`, the second by `{: .good}`. The paragraph just before explains the mistake. Shown one under the other, full width. |
@@ -68,10 +68,10 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Playground | ` ```playground ` with a line `instructions: …` and the starting code, highlighted as you type. JS runs in a sandboxed iframe, as an async function (top-level `await` works); the console stays open while a timer, a request, a position request or an open WebSocket is pending, 10 seconds at most. `fetch` works with APIs that allow any origin (CORS `*`), not with a file of the site (the iframe has an opaque origin, and the site is behind Cloudflare Access). `localStorage` is replaced by an in-memory store, one per playground (DOM previews included), kept from one run to the next like after a page reload, and emptied by « Réinitialiser ». Playground frames may ask for the user's position (`allow="geolocation"`): the browser shows its own permission prompt for the page. HTML and CSS: add `{: runtime="html"}` or `{: runtime="css"}` for a live preview; DOM exercises: `{: runtime="dom"}`, the exercise's HTML before `---` (read-only), the learner's JavaScript after it, run on the page in the preview (errors shown at the bottom) (a path `images/…` resolves from the chapter's folder). Python and SQL: add `{: runtime="python"}` or `{: runtime="sql"}`; they run in a Web Worker with Pyodide and sql.js, downloaded from jsDelivr on the first click. A line `---` splits the setup code (run first, shown read-only, e.g. the tables of a SQL exercise) from the learner's code. Runs stop after 10 seconds. A full project: a line `repo: owner/name` opens it in StackBlitz. |
 | Fill in the code | ` ```fill ` with a line `instructions: …`, a line `lang: css` (or html, js…), then the code. Each blank is `[[answer]]`; several accepted answers: `[[nav a\|nav > a]]`. The learner checks in the page (button or Enter); each blank turns right or wrong, with a score. |
 | Hints and solution | ` ```hint ` blocks (consecutive ones are numbered; a lone hint is just "Indice"), then ` ````solution ` (four backticks, so it can hold code). In a long chapter, put each hint in the section it helps with; keep the solution after the mission. |
-| Quiz | ` ```quiz `: `?` question, `[x]` right answer, `[ ]` wrong answer, `>` explanation. Several questions in one block. |
+| Quiz | ` ```quiz `: `?` question, `[x]` right answer, `[ ]` wrong answer, `>` explanation. Several questions in one block: shown one at a time (Précédente / Suivante, progress dots), then a score (first answers) with a button to review the missed questions. Printed: all questions. |
 | Video | ` ```video ` with `url:`, `title:`, `duration:` (YouTube loads only on click, from youtube-nocookie.com). |
-| Mission | ` ```mission ` with `title:`, `context:`, `deliverable:`, `criteria:` then `- ` lines. A progress bar fills as criteria are checked; the submit button comes from the front matter. |
-| Chapter cards | ` ```chapters ` with one chapter `id` per line; anything after `#` is a comment (write the title there). Each card shows the book and position, duration, title and hook of the linked chapter, read from a JSON index of the site's chapters that the layout writes. An unknown id shows its comment (or the id) and "Chapitre à venir" (not a link). |
+| Mission | ` ```mission ` with `title:`, `context:`, `deliverable:`, `criteria:` then `- ` lines. A progress bar fills as criteria are checked; the submit button comes from the front matter. Checked criteria are saved in the browser (localStorage, per page) and restored on the next visit. |
+| Chapter cards | ` ```chapters ` with one chapter `id` per line; anything after `#` is a comment (write the title there). Each card shows the book and position, duration, title and hook of the linked chapter, read from a JSON index of the site's chapters that the layout writes. An unknown id shows its comment (or the id) and "Chapitre à venir" (not a link). A click opens the chapter in a side panel over the page (`<dialog>`, the chapter loaded with `?embed`: no header, rail or footer); closing it brings the learner back to the same place. Ctrl+click or "Pleine page" opens it in a new tab. |
 | Brief | ` ```brief ` with `from:`, `message:` (repeatable), `mockup: path \| label` (repeatable), `kit: path \| label`, then `- ` lines for the details. Mockups are cropped thumbnails that open in a new tab. |
 
 Photos, screenshots and GIFs alone in their paragraph get a photo frame and open full size on click (SVG diagrams stay flat). A screen recording is lighter as an MP4 than as a GIF: write `<figure class="ch-figure ch-figure--photo"><div class="ch-figure__open"><video src="images/x.mp4" autoplay loop muted playsinline aria-label="…"></video></div></figure>`.

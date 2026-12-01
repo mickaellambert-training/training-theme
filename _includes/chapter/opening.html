@@ -47,6 +47,8 @@
     <dd>{% if page.validation == 'trainer' %}Corrigée par ton formateur{% else %}En autonomie{% endif %}</dd>
     {% endif %}
     {% if page.validation == 'trainer' %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Tu rendras</dt><dd>{{ deliverable_label }}</dd>{% endif %}
+    {% if page.prerequisites and page.prerequisites.size > 0 %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>Avant</dt>
+    <dd class="chapter-prereq">{% for pid in page.prerequisites %}{% assign q = site.pages | where: "id", pid | first %}{% if q %}<a href="{{ q.url | relative_url }}">{{ q.title | replace: '*', '' }}</a>{% else %}<span>{{ pid }}</span>{% endif %}{% unless forloop.last %}<span aria-hidden="true">, </span>{% endunless %}{% endfor %}</dd>{% endif %}
     {% if page.tags %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></svg>Tags</dt>
     <dd class="chapter-tags">{% for t in page.tags %}<span>{{ t }}</span>{% endfor %}</dd>{% endif %}
   </dl>

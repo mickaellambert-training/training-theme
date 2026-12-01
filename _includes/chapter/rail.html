@@ -1,6 +1,6 @@
 <aside class="chapter-rail">
 <details class="rail-fold" open>
-  <summary class="rail-fold__summary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>Sommaire, objectifs et ressources</summary>
+  <summary class="rail-fold__summary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>Sommaire et objectifs</summary>
   <div class="rail-fold__body">
   <nav class="chapter-toc rail-nav" aria-label="Sommaire">
     <p class="rail-label"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>{% if page.kind == 'workshop' %}DANS CET ATELIER{% elsif page.kind == 'project' and page.step > 0 %}DANS CETTE ÉTAPE{% elsif page.kind == 'project' %}DANS CE PROJET{% else %}DANS CE CHAPITRE{% endif %}</p>
@@ -24,32 +24,6 @@
   </section>
   {% endif %}
 
-  {% if page.prerequisites and page.prerequisites.size > 0 %}
-  <section aria-labelledby="rail-prereq">
-    <p class="rail-label" id="rail-prereq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>AVANT DE COMMENCER</p>
-    <ul class="rail-list rail-list--checks">
-      {% for pid in page.prerequisites %}
-        {% assign q = site.pages | where: "id", pid | first %}
-        <li>{% if q %}<a href="{{ q.url | relative_url }}">{{ q.title | replace: '*', '' }}</a>{% else %}<span>{{ pid }}</span>{% endif %}</li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
-
-  {% if page.resources and page.resources.size > 0 %}
-  <section class="rail-box" aria-labelledby="rail-res">
-    <p class="rail-label" id="rail-res"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>POUR ALLER PLUS LOIN</p>
-    <ul class="rail-resources">
-      {% assign types = "doc:Documentation,article:Article,video:Vidéo,tool:Outil,course:Cours" | split: "," %}
-      {% for r in page.resources %}
-        {% assign type_label = r.type %}
-        {% for t in types %}{% assign kv = t | split: ":" %}{% if kv[0] == r.type %}{% assign type_label = kv[1] %}{% endif %}{% endfor %}
-        {% assign host = r.url | split: '/' %}
-        <li><a href="{{ r.url }}">{{ r.title | escape }}</a><span>{{ type_label }} · {{ host[2] | remove: 'www.' }}</span></li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
   </div>
 </details>
 </aside>

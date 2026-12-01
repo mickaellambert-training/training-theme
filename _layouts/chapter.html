@@ -7,6 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   {% assign plain_title = page.title | replace: '*', '' %}
   <title>{{ plain_title }} | Mickaël Lambert</title>
+  {%- comment -%} ?embed : le chapitre est ouvert dans le panneau « Pour t'aider » d'une autre page, sans bandeau ni rail. Posé avant le CSS pour éviter un flash. {%- endcomment -%}
+  <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-embed');</script>
   <link rel="icon" href="{{ '/assets/images/favicon.svg' | relative_url }}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +35,7 @@
           data-form-url="{{ site.chapter_form_url }}">
       {%- comment -%} Images et fichiers du chapitre : l'adresse du chapitre (permalink) n'est pas son dossier, on rend absolus les chemins images/ et files/ des balises img, video et a (le code, échappé en &lt;, n'est pas touché). {%- endcomment -%}
       {{ content | replace: '<img src="images/', '<img src="CHAPTER_DIR_images/' | replace: '<video src="images/', '<video src="CHAPTER_DIR_images/' | replace: '<a href="images/', '<a href="CHAPTER_DIR_images/' | replace: '<a href="files/', '<a href="CHAPTER_DIR_files/' | replace: 'CHAPTER_DIR_', chapter_dir }}
+      {% include chapter/resources.html %}
       {% include chapter/next.html %}
     </main>
   </div>

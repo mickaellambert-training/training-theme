@@ -40,6 +40,8 @@ const ICONS = {
   warning: '<path d="M12 9v4M12 17h.01"/><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>',
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
+  'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+  rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
   terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   bug: '<path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>',
@@ -262,7 +264,7 @@ const handlers = {
     }
     const uid = Math.random().toString(36).slice(2, 8);
     return `<section class="ch-quiz" aria-label="Vérifie tes acquis">${qs.map((q, i) => `
-      <fieldset data-explain="${escapeHtml(q.explain)}"><p class="ch-label">${icon('help')}VÉRIFIE TES ACQUIS · ${i + 1} / ${qs.length}</p>
+      <fieldset data-explain="${escapeHtml(q.explain)}"><p class="ch-label">${icon('help')}VÉRIFIE TES ACQUIS · <span class="ch-quiz__count">${i + 1} / ${qs.length}</span></p>
         <legend>${inline(q.q)}</legend>
         ${q.a.map((a) => `<label data-ok="${a.ok}"><input type="radio" name="ch-${uid}-${i}"><span>${inline(a.text)}</span></label>`).join('')}
         <p class="ch-explain" aria-live="polite"></p></fieldset>`).join('')}</section>`;
@@ -387,6 +389,16 @@ if (main) {
     img.parentElement.replaceWith(fig); fig.querySelector('.ch-figure__open').append(img); img.removeAttribute('title');
   }
 
+  // Notes en marge (grand écran) : une note « À savoir » ou « Le savais-tu ? » qui suit un paragraphe ou une liste
+  // remonte juste avant lui, pour flotter dans la marge à sa hauteur (CSS, min-width: 1280px). Une note qui suit
+  // un bloc pleine largeur (code, bac à sable…) reste dans le texte : la marge y est occupée.
+  if (window.matchMedia('(min-width: 1280px)').matches) {
+    for (const note of main.querySelectorAll(':scope > .ch-side')) {
+      const prev = note.previousElementSibling;
+      if (prev && ['P', 'UL', 'OL'].includes(prev.tagName)) { prev.before(note); note.classList.add('is-margin'); }
+    }
+  }
+
   // Sommaire : titres h2 (la mission en dernier, en orange).
   const toc = document.querySelector('[data-toc]');
   if (toc) {
@@ -469,24 +481,102 @@ function selectTab(tab) {
 }
 
 // Mission : cocher un critère fait avancer la barre de progression.
+// Les cases cochées sont gardées dans le navigateur (localStorage), par page : l'apprenant qui part
+// lire un chapitre ou ferme l'onglet retrouve sa progression en revenant.
+const missionBoxes = (mission) => [...mission.querySelectorAll('.ch-mission__criteria input')];
+const missionKey = (mission) => `ml-chapters:mission:${main?.dataset.chapterId || location.pathname}:${[...document.querySelectorAll('.ch-mission')].indexOf(mission)}`;
+function missionProgress(mission) {
+  const boxes = missionBoxes(mission);
+  const done = boxes.filter((b) => b.checked).length;
+  const bar = mission.querySelector('.ch-progress');
+  if (!bar) return;
+  bar.setAttribute('aria-valuenow', done);
+  bar.querySelector('span').style.width = `${(done / boxes.length) * 100}%`;
+  bar.classList.toggle('is-done', done === boxes.length);
+  mission.querySelector('.ch-progress__text').textContent = done === boxes.length
+    ? `Tous les critères sont validés${mission.querySelector('.ch-mission__submit') ? ' : tu peux rendre ton chapitre' : ', bravo'} !`
+    : `${done} critère${done > 1 ? 's' : ''} validé${done > 1 ? 's' : ''} sur ${boxes.length}`;
+}
+document.querySelectorAll('.ch-mission').forEach((mission) => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(missionKey(mission)) || 'null'); } catch { saved = null; }
+  const boxes = missionBoxes(mission);
+  // Si les critères ont changé depuis (nombre différent), on repart de zéro plutôt que de cocher les mauvaises cases.
+  if (Array.isArray(saved) && saved.length === boxes.length) {
+    boxes.forEach((b, i) => { b.checked = !!saved[i]; });
+    missionProgress(mission);
+  }
+});
 document.addEventListener('change', (e) => {
   const box = e.target.closest('.ch-mission__criteria input');
   if (!box) return;
   const mission = box.closest('.ch-mission');
-  const boxes = [...mission.querySelectorAll('.ch-mission__criteria input')];
-  const done = boxes.filter((b) => b.checked).length;
-  const bar = mission.querySelector('.ch-progress');
-  if (bar) {
-    bar.setAttribute('aria-valuenow', done);
-    bar.querySelector('span').style.width = `${(done / boxes.length) * 100}%`;
-    bar.classList.toggle('is-done', done === boxes.length);
-    mission.querySelector('.ch-progress__text').textContent = done === boxes.length
-      ? `Tous les critères sont validés${mission.querySelector('.ch-mission__submit') ? ' : tu peux rendre ton chapitre' : ', bravo'} !`
-      : `${done} critère${done > 1 ? 's' : ''} validé${done > 1 ? 's' : ''} sur ${boxes.length}`;
-  }
+  missionProgress(mission);
+  try { localStorage.setItem(missionKey(mission), JSON.stringify(missionBoxes(mission).map((b) => b.checked))); } catch { /* stockage indisponible : la progression vit le temps de la page */ }
   const li = box.closest('li');
   if (box.checked) { li.classList.remove('is-pop'); void li.offsetWidth; li.classList.add('is-pop'); }
 });
+
+// ---------- Pour t'aider : le chapitre s'ouvre à côté ----------
+// Un clic sur une carte ```chapters ouvre le chapitre dans un panneau, par-dessus la page : on ne quitte pas
+// l'étape en cours, et la fermer ramène exactement au même endroit. Le chapitre est chargé dans une iframe
+// avec ?embed (sans bandeau ni rail) : ses bacs à sable, quiz et définitions marchent tels quels.
+// Ctrl+clic, clic molette ou « Pleine page » : le lien normal, dans un nouvel onglet.
+const EMBEDDED = new URLSearchParams(location.search).has('embed');
+// Dans le panneau, un lien vers un autre site s'ouvre dans un nouvel onglet : beaucoup de sites (MDN…) refusent d'être affichés dans une iframe.
+if (EMBEDDED) {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (a && !a.target && new URL(a.href, location.href).origin !== location.origin) a.target = '_blank';
+  });
+}
+if (!EMBEDDED && typeof HTMLDialogElement === 'function') {
+  let drawer = null;
+  const withParams = (href, embed) => {
+    const url = new URL(href, location.href);
+    const session = new URLSearchParams(location.search).get(main?.dataset.sessionParam || 'session');
+    if (session) url.searchParams.set('session', session);
+    if (embed) url.searchParams.set('embed', '1');
+    return url.href;
+  };
+  const build = () => {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="ch-drawer" aria-labelledby="ch-drawer-title">
+      <div class="ch-drawer__bar">
+        <span class="ch-drawer__icon">${icon('book')}</span>
+        <div class="ch-drawer__head"><p class="ch-label">POUR T'AIDER</p><p class="ch-drawer__title" id="ch-drawer-title"></p></div>
+        <a class="ch-drawer__full" href="#" target="_blank" rel="noopener">Pleine page${icon('external')}<span class="visually-hidden"> (nouvel onglet)</span></a>
+        <button type="button" class="ch-drawer__close" data-drawer-close>${icon('x')}<span>Revenir à l'étape</span></button>
+      </div>
+      <div class="ch-drawer__frame"><p class="ch-drawer__loading">Chargement du chapitre…</p><iframe title=""></iframe></div>
+    </dialog>`);
+    drawer = document.body.lastElementChild;
+    drawer.addEventListener('click', (e) => {
+      // Clic sur le fond assombri (hors du panneau) ou sur « Revenir » : on ferme.
+      if (e.target === drawer || e.target.closest('[data-drawer-close]')) drawer.close();
+    });
+    // Le panneau ne remplace pas une étape de projet par un chapitre : le libellé dit d'où l'on vient.
+    if (!document.body.classList.contains('is-project')) drawer.querySelector('[data-drawer-close] span').textContent = 'Revenir';
+  };
+  const open = (card) => {
+    if (!drawer) build();
+    const title = card.querySelector('.ch-chapters__title')?.textContent.trim() || '';
+    const frame = drawer.querySelector('iframe');
+    const src = withParams(card.href, true);
+    drawer.querySelector('.ch-drawer__title').textContent = title;
+    drawer.querySelector('.ch-drawer__full').href = withParams(card.href, false);
+    frame.title = `Chapitre : ${title}`;
+    // Même chapitre qu'avant : on garde l'iframe telle quelle, l'apprenant retrouve l'endroit où il en était.
+    if (frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
+    drawer.showModal();
+    drawer.querySelector('[data-drawer-close]').focus();
+  };
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('a.ch-chapters__card');
+    if (!card || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    open(card);
+  });
+}
 
 document.addEventListener('change', (e) => {
   const radio = e.target.closest('.ch-quiz input[type="radio"]');
@@ -497,6 +587,99 @@ document.addEventListener('change', (e) => {
   label.classList.add(ok ? 'is-right' : 'is-wrong', 'is-answered');
   label.insertAdjacentHTML('beforeend', `<b class="ch-verdict">${ok ? 'Bonne réponse' : 'Pas tout à fait'}</b>`);
   fs.querySelector('.ch-explain').innerHTML = ok ? inline(fs.dataset.explain || '') : 'Relis la partie concernée et réessaie.';
+  // Le score retient la première réponse ; on peut ensuite réessayer autant qu'on veut.
+  if (!fs.dataset.first) fs.dataset.first = ok ? 'right' : 'wrong';
+  const quiz = fs.closest('.ch-quiz');
+  if (quiz.classList.contains('is-stepper')) quizRender(quiz, false);
+});
+
+// ---------- Quiz : une question à la fois ----------
+// Toutes les questions sont dans la page (impression, sans JavaScript) ; ici on n'en montre qu'une,
+// avec Précédente / Suivante, puis un score (premières réponses) et la possibilité de revoir les questions ratées.
+const quizSets = (quiz) => [...quiz.querySelectorAll('fieldset')];
+function quizRender(quiz, focus) {
+  const sets = quizSets(quiz);
+  const order = quiz._order; const pos = quiz._pos;
+  const current = sets[order[pos]];
+  sets.forEach((fs) => fs.classList.toggle('is-off', fs !== current));
+  current.querySelector('.ch-quiz__count').textContent = `${pos + 1} / ${order.length}`;
+  const last = pos === order.length - 1;
+  const answered = !!current.dataset.first;
+  quiz.querySelector('[data-quiz-prev]').hidden = pos === 0;
+  quiz.querySelector('[data-quiz-next]').innerHTML = last
+    ? `Voir mon score${icon('arrow')}`
+    : `${answered ? 'Question suivante' : 'Passer cette question'}${icon('arrow')}`;
+  quiz.querySelectorAll('.ch-quiz__dots span').forEach((dot, i) => {
+    const fs = sets[order[i]];
+    dot.className = [i === pos ? 'is-current' : '', fs?.dataset.first ? `is-${fs.dataset.first}` : ''].join(' ').trim();
+  });
+  if (focus) {
+    current.focus({ preventScroll: true });
+    if (quiz.getBoundingClientRect().top < 0) quiz.scrollIntoView({ block: 'start' });
+  }
+}
+function quizResult(quiz) {
+  const sets = quizSets(quiz);
+  const right = sets.filter((fs) => fs.dataset.first === 'right').length;
+  const missed = sets.filter((fs) => fs.dataset.first !== 'right').length;
+  const message = right === sets.length ? 'Tout juste du premier coup, bravo !'
+    : right >= sets.length / 2 ? 'Pas mal ! Revois les questions ratées pour fixer les notions.'
+    : 'Relis les parties concernées, puis revois les questions ratées : c\'est en cherchant qu\'on retient.';
+  sets.forEach((fs) => fs.classList.add('is-off'));
+  quiz.querySelector('.ch-quiz__nav').hidden = true;
+  const box = quiz.querySelector('.ch-quiz__result');
+  box.innerHTML = `<p class="ch-label">${icon('checks')}TON SCORE</p>
+    <p class="ch-quiz__score"><strong>${right}</strong> / ${sets.length}</p>
+    <p class="ch-quiz__message">${message}</p>
+    <div class="ch-quiz__actions">
+      ${missed ? `<button type="button" class="ch-btn ch-btn--dark" data-quiz-review>${icon('rotate')}Revoir ${missed > 1 ? `les ${missed} questions ratées` : 'la question ratée'}</button>` : ''}
+      <button type="button" class="ch-btn ch-btn--ghost" data-quiz-restart>Tout recommencer</button>
+    </div>`;
+  box.hidden = false;
+  box.focus({ preventScroll: true });
+}
+const quizClear = (fs) => {
+  fs.querySelectorAll('input').forEach((i) => { i.checked = false; });
+  fs.querySelectorAll('label').forEach((l) => { l.classList.remove('is-right', 'is-wrong', 'is-answered'); l.querySelector('.ch-verdict')?.remove(); });
+  fs.querySelector('.ch-explain').innerHTML = '';
+};
+function quizStart(quiz, order) {
+  quiz._order = order; quiz._pos = 0;
+  quiz.querySelector('.ch-quiz__result').hidden = true;
+  quiz.querySelector('.ch-quiz__nav').hidden = false;
+  quiz.querySelector('.ch-quiz__dots').innerHTML = order.map(() => '<span></span>').join('');
+}
+document.querySelectorAll('.ch-quiz').forEach((quiz) => {
+  const sets = quizSets(quiz);
+  if (sets.length < 2) return;
+  quiz.classList.add('is-stepper');
+  sets.forEach((fs) => { fs.tabIndex = -1; });
+  quiz.insertAdjacentHTML('beforeend', `<div class="ch-quiz__nav">
+      <button type="button" class="ch-btn ch-btn--ghost" data-quiz-prev>${icon('chevron-left')}Précédente</button>
+      <span class="ch-quiz__dots" aria-hidden="true"></span>
+      <button type="button" class="ch-btn ch-btn--dark" data-quiz-next></button>
+    </div>
+    <div class="ch-quiz__result" tabindex="-1" role="status" hidden></div>`);
+  quizStart(quiz, sets.map((_, i) => i));
+  quizRender(quiz, false);
+});
+document.addEventListener('click', (e) => {
+  const quiz = e.target.closest('.ch-quiz.is-stepper'); if (!quiz) return;
+  if (e.target.closest('[data-quiz-prev]')) { quiz._pos = Math.max(0, quiz._pos - 1); quizRender(quiz, true); }
+  else if (e.target.closest('[data-quiz-next]')) {
+    if (quiz._pos === quiz._order.length - 1) quizResult(quiz);
+    else { quiz._pos += 1; quizRender(quiz, true); }
+  } else if (e.target.closest('[data-quiz-review]')) {
+    const sets = quizSets(quiz);
+    const missed = sets.map((fs, i) => (fs.dataset.first === 'right' ? -1 : i)).filter((i) => i >= 0);
+    // Une nouvelle chance : la réponse de la révision compte, comme si c'était la première.
+    missed.forEach((i) => { quizClear(sets[i]); delete sets[i].dataset.first; });
+    quizStart(quiz, missed); quizRender(quiz, true);
+  } else if (e.target.closest('[data-quiz-restart]')) {
+    const sets = quizSets(quiz);
+    sets.forEach((fs) => { quizClear(fs); delete fs.dataset.first; });
+    quizStart(quiz, sets.map((_, i) => i)); quizRender(quiz, true);
+  }
 });
 
 const clearConsole = (p) => p.querySelectorAll('.ch-play__console > :not(.ch-label)').forEach((n) => n.remove());

@@ -1,0 +1,18 @@
+{% comment %}
+  Pour aller plus loin (champ resources) : en fin de chapitre, après la mission et le quiz, là où on en a besoin.
+  Le rail ne garde que ce qui sert pendant la lecture (sommaire et objectifs).
+{% endcomment %}
+{% if page.resources and page.resources.size > 0 %}
+<section class="chapter-resources" aria-labelledby="chapter-resources">
+  <p class="ch-label" id="chapter-resources"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>RESSOURCES POUR ALLER PLUS LOIN</p>
+  <ul>
+    {% assign types = "doc:Documentation,article:Article,video:Vidéo,tool:Outil,course:Cours" | split: "," %}
+    {% for r in page.resources %}
+      {% assign type_label = r.type %}
+      {% for t in types %}{% assign kv = t | split: ":" %}{% if kv[0] == r.type %}{% assign type_label = kv[1] %}{% endif %}{% endfor %}
+      {% assign host = r.url | split: '/' %}
+      <li><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title | escape }}<span class="visually-hidden"> (nouvel onglet)</span></a><span>{{ type_label }} · {{ host[2] | remove: 'www.' }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
