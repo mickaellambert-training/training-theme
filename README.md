@@ -12,7 +12,7 @@ The Jekyll theme of my private training site (formation.mickaellambert.fr, Cloud
 | --- | --- |
 | `chapter` | Chapters (`/chapters/<id>/`, blue accent), workshops (`/workshops/<id>/`, `kind: workshop`, orange accent) and projects (`/projects/<project>/<step>/`, `kind: project`, amber accent). |
 | `minimal` | Simple pages: the site home page, this documentation. Header band, then the Markdown content in the reading column. |
-| `agenda` | A session agenda (`session: <code>` in the front matter, data in the site's `_data/sessions/<code>.yml`): week grid, filter by slot type, "now" line, slot detail in a `<dialog>`, one day at a time on phones. `assets/css/agenda.css`, `assets/js/agenda.js`. Data format: see the comments at the top of a session file. |
+| `agenda` | A session agenda (`session: <code>` in the front matter, data in the site's `_data/sessions/<code>.yml`): week grid, filter by slot type, "now" line, slot detail in a `<dialog>`, one day at a time on phones. `assets/css/agenda.css`, `assets/js/agenda.js`. Data format: see the comments at the top of a session file. Live coding note: `live_note` (free text, e.g. the room's video system), `live_url` and `live_label` for the join link; without them, a `teams` link gives the Teams sentence and no link gives a neutral one. |
 
 ## Installation
 

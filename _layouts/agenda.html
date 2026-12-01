@@ -144,7 +144,8 @@
               {% for l in slot.links %}{% include agenda/link.html link=l primary=forloop.first %}{% endfor %}
             </div>
             {% endif %}
-            {% if slot.type == "live" %}<p class="agenda-dialog__live">{% include agenda/icon.html type="teams" %}<span>Rendez-vous sur Teams : je partage mon écran, vous posez vos questions en direct.{% if s.teams %} <a href="{{ s.teams }}" target="_blank" rel="noopener">Rejoindre la réunion<span class="visually-hidden"> (nouvel onglet)</span></a>{% endif %}</span></p>{% endif %}
+            {%- comment -%} Live coding note: live_note (free text) wins, then the Teams default when the session has a teams link, then a neutral sentence. live_url (or teams) adds the join link, live_label renames it. {%- endcomment -%}
+            {% if slot.type == "live" %}{% capture live_text %}{% if s.live_note %}{{ s.live_note }}{% elsif s.teams %}Rendez-vous sur Teams : je partage mon écran, vous posez vos questions en direct.{% else %}Je partage mon écran, vous posez vos questions en direct.{% endif %}{% endcapture %}{% assign live_url = s.live_url | default: s.teams %}<p class="agenda-dialog__live">{% include agenda/icon.html type="teams" %}<span>{{ live_text | strip }}{% if live_url %} <a href="{{ live_url }}" target="_blank" rel="noopener">{{ s.live_label | default: "Rejoindre la réunion" }}<span class="visually-hidden"> (nouvel onglet)</span></a>{% endif %}</span></p>{% endif %}
           </template>
           {% endfor %}
         </div>
