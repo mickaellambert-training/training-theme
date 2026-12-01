@@ -420,8 +420,10 @@ if (main) {
     let clicked = null;
     const marker = el('<li class="chapter-toc__marker" aria-hidden="true"></li>');
     toc.append(marker);
+    // Le navigateur encode les accents de l'ancre (#v%C3%A9rifie…) alors que kramdown les garde dans l'id du titre (vérifie…) : on compare décodé.
+    const target = (a) => decodeURIComponent(a.hash.slice(1));
     const mark = (id) => links.forEach((a) => {
-      const on = a.hash === `#${id}`;
+      const on = target(a) === id;
       a.setAttribute('aria-current', on ? 'true' : 'false');
       if (on) { marker.style.transform = `translateY(${a.parentElement.offsetTop}px)`; marker.style.height = `${a.offsetHeight}px`; marker.classList.add('is-visible'); }
     });
@@ -434,7 +436,7 @@ if (main) {
     };
     toc.addEventListener('click', (e) => {
       const a = e.target.closest('a'); if (!a) return;
-      clicked = a.hash.slice(1); mark(clicked);
+      clicked = target(a); mark(clicked);
     });
     ['wheel', 'touchmove', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { clicked = null; }, { passive: true }));
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
