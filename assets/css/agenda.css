@@ -18,6 +18,7 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 .agenda-type--live { background: #B39DDB; color: var(--encre); }
 .agenda-type--fil-rouge { background: #EDC27A; color: var(--encre); } /* ambre des pages projet */
 .agenda-type--evaluation { background: #1F2A44; color: #FAF7F2; }
+.agenda-type--organisation { background: #D5DDE8; color: var(--encre); } /* accueil, mise en place, bilan : ni cours ni pratique */
 .agenda-type--pause { background: #ECE7DD; color: var(--encre-douce); }
 
 .agenda-icon { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

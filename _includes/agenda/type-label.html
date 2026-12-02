@@ -1,4 +1,4 @@
-{%- comment -%} Assigns type_label for include.type (the seven slot types of the Design System). {%- endcomment -%}
+{%- comment -%} Assigns type_label for include.type (the slot types of the Design System). {%- endcomment -%}
 {%- case include.type -%}
 {%- when "lecture" -%}{%- assign type_label = "Lecture" -%}
 {%- when "cours" -%}{%- assign type_label = "Cours" -%}
@@ -6,6 +6,7 @@
 {%- when "live" -%}{%- assign type_label = "Live coding" -%}
 {%- when "fil-rouge" -%}{%- assign type_label = "Fil rouge" -%}
 {%- when "evaluation" -%}{%- assign type_label = "Évaluation" -%}
+{%- when "organisation" -%}{%- assign type_label = "Organisation" -%}
 {%- when "pause" -%}{%- assign type_label = "Pause" -%}
 {%- else -%}{%- assign type_label = include.type -%}
 {%- endcase -%}

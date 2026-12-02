@@ -75,7 +75,7 @@
       {%- comment -%} Only the types this session actually uses get a filter button. {%- endcomment -%}
       {% assign used_types = "," %}
       {% for week in s.weeks %}{% for day in week.days %}{% for slot in day.slots %}{% assign used_types = used_types | append: slot.type | append: "," %}{% endfor %}{% endfor %}{% endfor %}
-      {% assign type_ids = "cours,lecture,atelier,live,fil-rouge,evaluation,pause" | split: "," %}
+      {% assign type_ids = "cours,lecture,atelier,live,fil-rouge,evaluation,organisation,pause" | split: "," %}
       {% for tid in type_ids %}
       {% assign tid_key = "," | append: tid | append: "," %}
       {% unless used_types contains tid_key %}{% continue %}{% endunless %}
