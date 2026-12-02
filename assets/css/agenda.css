@@ -216,3 +216,20 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
   .agenda-slot:hover, .agenda-action:hover { transform: none; }
   .agenda-week.is-current, .agenda-col.is-shown, .agenda-dialog[open], .agenda-dialog[open]::backdrop, .agenda-now::before, .agenda-copy.is-copied .agenda-copy__done { animation: none; }
 }
+
+/* Ressources de la session : des cartes sous la grille */
+.agenda-resources { margin-top: 56px; }
+.agenda-resources__title { margin: 0 0 6px; font-family: var(--f-titre); font-weight: 500; font-size: 30px; }
+.agenda-resources__intro { margin: 0 0 20px; color: var(--encre-douce); }
+.agenda-resources__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.agenda-resource { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; padding: 18px; border: 1px solid var(--ligne); border-radius: 12px; background: #fff; }
+.agenda-resource:not(.is-soon):hover { border-color: var(--orange-texte); }
+.agenda-resource__icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--creme-fonce); color: var(--orange-texte); }
+.agenda-resource__icon .agenda-icon { width: 20px; height: 20px; }
+.agenda-resource__name { margin: 0; font-weight: 700; font-size: 17px; color: var(--encre); text-decoration: none; }
+a.agenda-resource__name::after { content: ""; position: absolute; inset: 0; border-radius: 12px; } /* toute la carte est cliquable */
+a.agenda-resource__name:focus-visible { outline: none; }
+.agenda-resource:has(a:focus-visible) { outline: 3px solid var(--orange-texte); outline-offset: 2px; }
+.agenda-resource__soon { margin: 2px 0 0; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--legende); }
+.agenda-resource__desc { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--encre-douce); }
+.agenda-resource.is-soon { background: transparent; border-style: dashed; }

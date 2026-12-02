@@ -154,6 +154,30 @@
     </section>
     {% endfor %}
 
+    {%- comment -%}
+      Resources of the session (optional): s.resources, a list of {kind, id | url, label, description, soon}.
+      kind as in agenda/link.html (chapitre, url, kit…). soon: true shows the card without a link ("Bientôt disponible").
+    {%- endcomment -%}
+    {% if s.resources %}
+    <section class="agenda-resources" aria-labelledby="agenda-resources-title">
+      <h2 class="agenda-resources__title" id="agenda-resources-title">Ressources</h2>
+      <p class="agenda-resources__intro">{{ s.resources_intro | default: "À garder sous la main pendant la session et après." }}</p>
+      <ul class="agenda-resources__list">
+        {% for r in s.resources %}
+        {%- assign href = r.url -%}{%- assign rtitle = r.label -%}
+        {%- if r.kind == "chapitre" and r.id -%}{%- assign p = site.pages | where: "id", r.id | first -%}{%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- assign rtitle = r.label | default: ptitle -%}{%- endif -%}{%- endif -%}
+        <li class="agenda-resource{% if r.soon or href == nil %} is-soon{% endif %}">
+          <span class="agenda-resource__icon">{% include agenda/icon.html type=r.kind %}</span>
+          <div class="agenda-resource__body">
+            {% if r.soon or href == nil %}<p class="agenda-resource__name">{{ rtitle }}</p><p class="agenda-resource__soon">Bientôt disponible</p>{% else %}<a class="agenda-resource__name" href="{{ href }}" target="_blank" rel="noopener">{{ rtitle }}<span class="visually-hidden"> (nouvel onglet)</span></a>{% endif %}
+            {% if r.description %}<p class="agenda-resource__desc">{{ r.description }}</p>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     <dialog class="agenda-dialog" aria-modal="true">
       <div class="agenda-dialog__head">
         <div class="agenda-dialog__head-content"></div>
