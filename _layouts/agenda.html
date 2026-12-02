@@ -10,6 +10,8 @@
 {%- assign start_min = day_start[0] | times: 60 | plus: day_start[1] -%}
 {%- assign end_min = day_end[0] | times: 60 | plus: day_end[1] -%}
 {%- assign span_hours = end_min | minus: start_min | divided_by: 60 -%}
+{%- comment -%} Exact height in hours (17:45 gives 8.75): the integer span_hours above only drives the hour labels. {%- endcomment -%}
+{%- assign span_exact = end_min | minus: start_min | divided_by: 60.0 -%}
 {%- assign day_names = "LUNDI,MARDI,MERCREDI,JEUDI,VENDREDI,SAMEDI,DIMANCHE" | split: "," -%}
 {%- assign day_long = "Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi,Dimanche" | split: "," -%}
 {%- assign months = "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre" | split: "," -%}
@@ -58,7 +60,7 @@
     {% endif %}
   </section>
 
-  <main id="contenu" class="agenda" style="--agenda-hours: {{ span_hours }}" data-start="{{ start_min }}" data-end="{{ end_min }}">
+  <main id="contenu" class="agenda" style="--agenda-hours: {{ span_exact }}" data-start="{{ start_min }}" data-end="{{ end_min }}">
     <div class="agenda-toolbar">
       <span class="agenda-toolbar__cal">{% include agenda/icon.html type="calendar" %}</span>
       <h2 class="agenda-toolbar__label" aria-live="polite">{{ s.weeks[0].label }}</h2>
