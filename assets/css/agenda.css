@@ -1,6 +1,6 @@
 /* Agenda de session : complète style.css. Design validé le 30/11/2026 (Design System, composant « Créneau d'agenda »). */
 
-body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); --accent-fonce: var(--orange-fonce); --hour: 96px; --top: 12px; }
+body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); --accent-fonce: var(--orange-fonce); --hour: 120px; --top: 12px; }
 .is-agenda .chapter-header { background: var(--encre); }
 .agenda-header__code { font-size: 15px; font-weight: 700; color: var(--creme); }
 /* La fiche de la session : une ligne par information, icône dans une pastille */
@@ -19,7 +19,7 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 .agenda-type--fil-rouge { background: #EDC27A; color: var(--encre); } /* ambre des pages projet */
 .agenda-type--evaluation { background: #1F2A44; color: #FAF7F2; }
 .agenda-type--organisation { background: #D5DDE8; color: var(--encre); } /* accueil, mise en place, bilan : ni cours ni pratique */
-.agenda-type--pause { background: #ECE7DD; color: var(--encre-douce); }
+.agenda-type--pause { background: transparent; color: var(--legende); box-shadow: inset 0 0 0 1px var(--ligne); } /* une pause ne doit pas peser dans la grille : pas d'aplat, un simple contour */
 
 .agenda-icon { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -68,8 +68,9 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 .agenda-col__empty { margin: 0; position: absolute; inset: var(--top) 8px auto; padding: 16px 8px; text-align: center; font-size: 14px; color: var(--legende); border: 1px dashed var(--ligne); border-radius: 4px; }
 
 /* Un créneau : placé selon son heure, une heure = --hour */
-.agenda-slot { position: absolute; left: 3px; right: 3px; top: calc(var(--from) / 60 * var(--hour) + var(--top) + 1px); height: calc(var(--len) / 60 * var(--hour) - 3px); box-sizing: border-box; display: block; padding: 9px 10px 12px; border: 0; border-radius: 4px; overflow: hidden; font: inherit; text-align: left; cursor: pointer; }
+.agenda-slot { position: absolute; left: 3px; right: 3px; top: calc(var(--from) / 60 * var(--hour) + var(--top) + 2px); height: calc(var(--len) / 60 * var(--hour) - 5px); box-sizing: border-box; display: block; padding: 9px 10px 12px; border: 0; border-radius: 4px; overflow: hidden; font: inherit; text-align: left; cursor: pointer; }
 .agenda-slot:hover { filter: brightness(.94); }
+.agenda-slot.agenda-type--pause:hover { filter: none; background: var(--creme-fonce); }
 .agenda-slot__time, .agenda-slot__tiny, .agenda-slot__meta { display: none; }
 .agenda-slot__row { display: flex; align-items: flex-start; gap: 6px; }
 .agenda-slot__row .agenda-icon { width: 13px; height: 13px; margin-top: 3px; }
