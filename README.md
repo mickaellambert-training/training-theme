@@ -60,7 +60,7 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Terminal | ` ```terminal `: lines starting with `$` are commands, others are output. |
 | Image with caption | `![alt](image.png "Caption")` |
 | Key sentence | ` ```quote ` with the sentence, then a line `caption: …` |
-| Side note (margin) | ` ```note ` ("À savoir") or ` ```fun-fact ` ("Le savais-tu ?"). From 1280 px wide, a note written right after a paragraph or a list moves into the right margin, level with it; after a full-width block (code, playground…) it stays in the text. |
+| Side note (margin) | ` ```note ` ("À savoir") or ` ```fun-fact ` ("Le savais-tu ?"). From 1280 px wide, a note written right after a paragraph or a list moves into the right margin, level with it; after a full-width block (code, playground…) it stays in the text. A note followed by another note or by a block that clears the margin (heading, chapter cards, code, tip…) also stays in the text, so that block does not drop below it and leave a gap. |
 | Warning | ` ```warning ` |
 | Tip | ` ```tip ` |
 | Common mistake | Two code blocks: the first followed by `{: .bad}`, the second by `{: .good}`. The paragraph just before explains the mistake. Shown one under the other, full width. |

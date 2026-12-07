@@ -392,9 +392,14 @@ if (main) {
   // Notes en marge (grand écran) : une note « À savoir » ou « Le savais-tu ? » qui suit un paragraphe ou une liste
   // remonte juste avant lui, pour flotter dans la marge à sa hauteur (CSS, min-width: 1280px). Une note qui suit
   // un bloc pleine largeur (code, bac à sable…) reste dans le texte : la marge y est occupée.
+  // Une note suivie d'une autre note ou d'un bloc qui passe sous la marge (titre, liste de chapitres, code…)
+  // reste aussi dans le texte : sinon ce bloc descend sous la note et laisse un grand vide dans la colonne.
   if (window.matchMedia('(min-width: 1280px)').matches) {
+    const clearing = 'h1, h2, .ch-side, .ch-code, .ch-fill, .ch-mistake, .ch-tabs, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, figure, table, .ch-warning, .ch-tip, .chapter-resources';
     for (const note of main.querySelectorAll(':scope > .ch-side')) {
       const prev = note.previousElementSibling;
+      const next = note.nextElementSibling;
+      if (next && next.matches(clearing)) continue;
       if (prev && ['P', 'UL', 'OL'].includes(prev.tagName)) { prev.before(note); note.classList.add('is-margin'); }
     }
   }
