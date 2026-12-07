@@ -47,6 +47,7 @@ GitHub Pages does not allow custom Jekyll plugins, so components are written as 
 | `validation` | `self` \| `trainer` | `trainer` shows the "Rendre mon chapitre" button. |
 | `deliverable` | `repo` \| `url` \| `text` \| `image` \| `file` | Passed to the submission form. |
 | `language` | `fr` | |
+| `rail` | `collapsed` | The left rail (table of contents, objectives) starts folded above the text on large screens too, and the content takes the full width. For workshops in two columns (duo) or long code. |
 
 Site config: `chapter_form_url` is the URL of the submission form (Tally). The button adds `chapter_id`, `deliverable` and `session` (read from `?session=…` in the page URL).
 
@@ -58,6 +59,7 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Code | Highlighted in the Encre style (Rouge at build time, highlight.js in the browser for code inside components). ` ```js ` … ` ``` ` then `{: file="hello.js" highlight="5"}` (optional; ranges like `2-4,7`). |
 | Tabs | Consecutive code blocks, each followed by `{: tab="Label"}`. |
 | Terminal | ` ```terminal `: lines starting with `$` are commands, others are output. |
+| Duo | Two roles side by side (pair workshops), stacked on phones. Raw HTML with `markdown="1"`: `<div class="ch-duo" markdown="1">`, then two `<div class="ch-duo__col ch-duo__col--a" markdown="1">` (`--b` for the second), each starting with `<p class="ch-duo__role">Tic</p>` and a blank line. Code blocks and hints work inside. Pair with `rail: collapsed`. |
 | Image with caption | `![alt](image.png "Caption")` |
 | Key sentence | ` ```quote ` with the sentence, then a line `caption: …` |
 | Side note (margin) | ` ```note ` ("À savoir") or ` ```fun-fact ` ("Le savais-tu ?"). From 1280 px wide, a note written right after a paragraph or a list moves into the right margin, level with it; after a full-width block (code, playground…) it stays in the text. A note followed by another note or by a block that clears the margin (heading, chapter cards, code, tip…) also stays in the text, so that block does not drop below it and leave a gap. |

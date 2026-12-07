@@ -596,3 +596,20 @@ html:has(.ch-drawer[open]) { overflow: hidden; }
 .ch-duo__col p { margin: 0 0 12px; }
 @media (max-width: 760px) { .ch-duo { grid-template-columns: 1fr; } }
 @media print { .ch-duo { break-inside: avoid; } }
+
+/* ---------- Rail replié par défaut (fiche : rail: collapsed) ---------- */
+/* Le sommaire devient un dépliant au-dessus du texte, même sur grand écran : le contenu prend toute la largeur
+   (ateliers en duo, longs blocs de code). Le texte courant garde sa largeur de lecture. */
+@media (min-width: 941px) {
+  .rail-collapsed .chapter-layout { flex-direction: column; gap: 32px; }
+  .rail-collapsed .chapter-rail { position: static; flex: none; width: 100%; max-width: none; max-height: none; overflow: visible; }
+  .rail-collapsed .rail-fold { background: var(--creme-fonce); border-radius: 10px; }
+  .rail-collapsed .rail-fold__summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 18px; font-size: 16px; font-weight: 700; color: var(--encre); cursor: pointer; list-style: none; }
+  .rail-collapsed .rail-fold__summary::-webkit-details-marker { display: none; }
+  .rail-collapsed .rail-fold__summary svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .rail-collapsed .rail-fold__summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+  .rail-collapsed .rail-fold[open] .rail-fold__summary::after { transform: rotate(-135deg); }
+  .rail-collapsed .rail-fold__body { padding: 8px 18px 20px; flex-direction: row; flex-wrap: wrap; gap: 32px 64px; }
+  .rail-collapsed .rail-fold__body > * { flex: 1 1 280px; }
+  .rail-collapsed .chapter-content { flex: none; width: 100%; max-width: none; }
+}

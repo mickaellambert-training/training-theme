@@ -999,10 +999,12 @@ document.addEventListener('input', (e) => {
   const fold = document.querySelector('.rail-fold');
   if (fold) {
     const small = window.matchMedia('(max-width: 940px)');
-    const sync = () => { fold.open = !small.matches; };
+    // rail: collapsed (fiche) : replié par défaut aussi sur grand écran, pour laisser la largeur au contenu.
+    const collapsed = document.body.classList.contains('rail-collapsed');
+    const sync = () => { fold.open = !small.matches && !collapsed; };
     sync();
     small.addEventListener('change', sync);
-    fold.addEventListener('click', (e) => { if (small.matches && e.target.closest('.chapter-toc__list a')) fold.open = false; });
+    fold.addEventListener('click', (e) => { if ((small.matches || collapsed) && e.target.closest('.chapter-toc__list a')) fold.open = false; });
     window.addEventListener('beforeprint', () => { fold.open = true; });
   }
 }
