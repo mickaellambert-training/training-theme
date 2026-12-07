@@ -94,7 +94,7 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .chapter-content { flex: 999 1 600px; min-width: 0; max-width: 908px; font-size: 19px; line-height: 1.7; counter-reset: section; }
 .chapter-content > * { max-width: 660px; }
 /* Le texte garde 660 px (environ 65 caractères par ligne) ; le code, les cartes, le brief, la mission et les images prennent toute la largeur. */
-.chapter-content > :is(.ch-code, .ch-fill, .ch-mistake, .ch-tabs, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, figure, table) { max-width: none; }
+.chapter-content > :is(.ch-code, .ch-fill, .ch-mistake, .ch-tabs, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, .ch-duo, figure, table) { max-width: none; }
 /* Un encadré qui contient du code prend la largeur des blocs de code, sinon les lignes sont coupées. */
 .chapter-content > :is(.ch-tip, .ch-warning):has(.ch-code, pre) { max-width: none; }
 .chapter-content p { margin: 0 0 20px; }
@@ -582,3 +582,17 @@ html:has(.ch-drawer[open]) { overflow: hidden; }
   .ch-chapters__hook { grid-row: 3; }
   .ch-chapters__cta { grid-row: 4; align-self: end; }
 }
+
+/* ---------- Duo : deux rôles côte à côte (atelier en binôme) ---------- */
+/* <div class="ch-duo" markdown="1"> puis deux <div class="ch-duo__col ch-duo__col--a|b" markdown="1">,
+   chacune ouverte par <p class="ch-duo__role">Nom</p>. Empilées sous 760px. */
+.ch-duo { margin: 28px 0 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.ch-duo__col { min-width: 0; background: #FFFFFF; border: 1px solid var(--ligne); border-top: 4px solid var(--bleu); border-radius: 12px; padding: 18px 22px 22px; font-size: 18px; line-height: 1.6; }
+.ch-duo__col--b { border-top-color: var(--orange); }
+.ch-duo__role { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--bleu-texte); }
+.ch-duo__col--b .ch-duo__role { color: var(--orange-texte); }
+.ch-duo__col > :last-child { margin-bottom: 0; }
+.ch-duo__col .ch-code, .ch-duo__col .ch-hints { margin: 16px 0 0; }
+.ch-duo__col p { margin: 0 0 12px; }
+@media (max-width: 760px) { .ch-duo { grid-template-columns: 1fr; } }
+@media print { .ch-duo { break-inside: avoid; } }
