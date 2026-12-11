@@ -58,7 +58,7 @@ Site config: `chapter_form_url` is the URL of the submission form (Tally). The b
 | Numbered section | `## Title`; add `{: .no-number}` on the next line to skip the number. |
 | Code | Highlighted in the Encre style (Rouge at build time, highlight.js in the browser for code inside components). ` ```js ` … ` ``` ` then `{: file="hello.js" highlight="5"}` (optional; ranges like `2-4,7`). |
 | Tabs | Consecutive code blocks, each followed by `{: tab="Label"}`. |
-| Terminal | ` ```terminal `: lines starting with `$` are commands, others are output. |
+| Terminal | ` ```terminal `: lines starting with `$` are commands, others are output. The Copier button copies only the commands, without the `$` (a command ending with `\` or `` ` `` keeps its next line); a block with no `$` line is copied whole. Write every shell command with `$`, PowerShell included. A block with no `$` line whose lines start with `>` is a browser console session: titled « Console du navigateur », the `>` lines are the commands (copied without the `>`), the others are results. |
 | Duo | Two roles side by side (pair workshops), stacked on phones. Raw HTML with `markdown="1"`: `<div class="ch-duo" markdown="1">`, then two `<div class="ch-duo__col ch-duo__col--a" markdown="1">` (`--b` for the second), each starting with `<p class="ch-duo__role">Tic</p>` and a blank line. Code blocks and hints work inside. Pair with `rail: collapsed`. |
 | Image with caption | `![alt](image.png "Caption")` |
 | Key sentence | ` ```quote ` with the sentence, then a line `caption: …` |

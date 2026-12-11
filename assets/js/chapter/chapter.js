@@ -107,6 +107,8 @@ const el = (html) => { const t = document.createElement('template'); t.innerHTML
 
 // Un bloc de code au style Encre, avec numéros de ligne, ligne surlignée et nom de fichier.
 function codeBox(code, { lang = '', file = '', highlight = '', html = null, terminal = false } = {}) {
+  // Un bloc ```terminal dans des onglets ou dans une paire .bad/.good arrive avec lang = 'terminal'.
+  if (lang === 'terminal') { terminal = true; html = null; }
   const hl = new Set(String(highlight).split(',').flatMap((r) => {
     const [a, b] = r.split('-').map(Number); return b ? Array.from({ length: b - a + 1 }, (_, k) => a + k) : [a];
   }));
@@ -114,16 +116,20 @@ function codeBox(code, { lang = '', file = '', highlight = '', html = null, term
   const lines = colored ? splitHtmlLines(colored) : escapeHtml(code).split('\n');
   // Rouge's json lexer ends with a whitespace token: drop trailing blank lines.
   while (lines.length > 1 && !lines[lines.length - 1].replace(/<[^>]*>/g, '').trim()) lines.pop();
+  // Terminal : les commandes commencent par $. Sans aucune ligne $, des lignes > sont des essais dans la console du navigateur.
+  const rawLines = code.split('\n');
+  const isConsole = terminal && !rawLines.some((r) => r.startsWith('$')) && rawLines.some((r) => r.startsWith('>'));
+  const prompt = isConsole ? '>' : '$';
   const body = lines.map((l, i) => {
     if (terminal) {
-      const raw = code.split('\n')[i] ?? '';
-      const cls = raw.startsWith('$') ? 'prompt-line' : 'output';
-      const inner = raw.startsWith('$') ? `<span class="prompt">$</span>${escapeHtml(raw.slice(1))}` : escapeHtml(raw);
+      const raw = rawLines[i] ?? '';
+      const cls = raw.startsWith(prompt) ? 'prompt-line' : 'output';
+      const inner = raw.startsWith(prompt) ? `<span class="prompt">${escapeHtml(prompt)}</span>${escapeHtml(raw.slice(1))}` : escapeHtml(raw);
       return `<span class="line ${cls}">${inner}</span>`;
     }
     return `<span class="line${hl.has(i + 1) ? ' is-hl' : ''}" data-n="${i + 1}">${l || ' '}</span>`;
   }).join('');
-  const title = terminal ? 'Terminal' : (file || lang);
+  const title = terminal ? (isConsole ? 'Console du navigateur' : 'Terminal') : (file || lang);
   return `<div class="ch-code${terminal ? ' ch-code--terminal' : ''}" data-lang="${escapeHtml(lang)}">
     <div class="ch-code__bar"><span>${escapeHtml(title)}</span><button type="button" class="ch-copy">Copier</button></div>
     <pre><code>${body}</code></pre></div>`;
@@ -454,7 +460,21 @@ if (main) {
 document.addEventListener('click', (e) => {
   const copy = e.target.closest('.ch-copy');
   if (copy) {
-    const text = [...copy.closest('.ch-code').querySelectorAll('.line')].map((l) => l.textContent.replace(/^\$/, '').trim() === '' ? '' : l.textContent).join('\n');
+    const box = copy.closest('.ch-code');
+    const lines = [...box.querySelectorAll('.line')];
+    // Terminal : seulement les commandes (lignes « $ », ou « > » dans un bloc console), sans le prompt ni les lignes de résultat.
+    // Une commande qui finit par \ (ou ` en PowerShell) garde sa ligne suivante.
+    const cmds = [];
+    if (box.classList.contains('ch-code--terminal')) {
+      lines.forEach((l, i) => {
+        const prev = cmds.length && cmds[cmds.length - 1].i === i - 1 && /[\\`]\s*$/.test(cmds[cmds.length - 1].text);
+        if (l.classList.contains('prompt-line')) cmds.push({ i, text: l.textContent.replace(/^[$>]\s?/, '') });
+        else if (prev) cmds.push({ i, text: l.textContent });
+      });
+    }
+    const text = cmds.length
+      ? cmds.map((c) => c.text).join('\n')
+      : lines.map((l) => l.textContent.replace(/^\$/, '').trim() === '' ? '' : l.textContent).join('\n');
     navigator.clipboard?.writeText(text); copy.textContent = 'Copié !'; copy.classList.add('is-copied'); setTimeout(() => { copy.textContent = 'Copier'; copy.classList.remove('is-copied'); }, 2000);
   }
   const play = e.target.closest('.ch-video__play');
