@@ -114,7 +114,7 @@ What changes with `kind: project`:
 - the rail links back to the overview ("LE PROJET");
 - the bottom navigation goes to the previous and the next step only.
 
-In an agenda, link a step with `kind: projet` and the step's `id`: the button reads « Étape N : title ».
+In an agenda, link a step with `kind: projet` and the step's `id`: the button reads « Étape N : title ». Add `anchor: <section id>` to any link to open the page at that section (for example `anchor: setup`).
 
 ## Deploy
 

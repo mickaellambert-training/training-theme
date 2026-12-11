@@ -1,6 +1,6 @@
 {%- comment -%}
   An action button in a slot's detail, always opened in a new tab (the agenda stays open).
-  include.link: {kind, id | url | code, label (optional)}.
+  include.link: {kind, id | url | code, label (optional), anchor (optional, a section id of the chapter or project page)}.
   kind: chapitre (id of a chapter), projet (id of a project page or step), atelier (id of a workshop), slides, kit, video, url (url), menti (code), teams (url).
 {%- endcomment -%}
 {%- assign l = include.link -%}
@@ -28,6 +28,7 @@
   {%- assign default_text = "Répondre sur Mentimeter" -%}
 {%- else -%}{%- assign default_text = "Ouvrir le lien" -%}
 {%- endcase -%}
+{%- if l.anchor and href -%}{%- assign href = href | append: '#' | append: l.anchor -%}{%- endif -%}
 {%- if l.kind == "menti" -%}<span class="agenda-action-group">{%- endif -%}
 <a class="agenda-action{% if include.primary %} agenda-action--primary{% endif %}{% if l.kind == "projet" %} agenda-action--projet{% endif %}" href="{{ href }}" target="_blank" rel="noopener">
   {% include agenda/icon.html type=l.kind %}
