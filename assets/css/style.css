@@ -651,6 +651,8 @@ html:has(.ch-drawer[open]) { overflow: hidden; }
 .rail-collapsed .chapter-content > * { margin-inline: auto; }
 .rail-collapsed .chapter-content > :not(.ch-duo, h1) { max-width: var(--mesure); }
 .rail-collapsed .chapter-content > :is(.ch-duo, h1) { max-width: var(--large); }
+/* Fiche : measure: wide (avec rail: collapsed), le texte prend la même largeur que les duos. */
+.rail-collapsed.measure-wide { --mesure: var(--large); }
 .rail-objectives { background: #FFFFFF; border: 1px solid var(--ligne); border-radius: 10px; padding: 18px 22px 20px; font-size: 16px; line-height: 1.5; }
 .rail-objectives .rail-label { color: var(--accent-texte); }
 @media (min-width: 941px) {
