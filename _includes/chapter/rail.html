@@ -1,6 +1,14 @@
+{%- comment -%} rail: collapsed (fiche) : seul le sommaire se replie ; les objectifs restent visibles au-dessus. {%- endcomment -%}
+{%- assign rail_collapsed = false -%}{%- if page.rail == 'collapsed' -%}{%- assign rail_collapsed = true -%}{%- endif -%}
 <aside class="chapter-rail">
+{% if rail_collapsed and page.objectives %}
+<section class="rail-objectives" aria-labelledby="rail-objectives">
+  <p class="rail-label" id="rail-objectives"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>OBJECTIFS</p>
+  <ul class="rail-list">{% for o in page.objectives %}<li>{{ o | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
 <details class="rail-fold" open>
-  <summary class="rail-fold__summary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>Sommaire et objectifs</summary>
+  <summary class="rail-fold__summary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>{% if rail_collapsed %}Sommaire{% else %}Sommaire et objectifs{% endif %}</summary>
   <div class="rail-fold__body">
   <nav class="chapter-toc rail-nav" aria-label="Sommaire">
     <p class="rail-label"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></svg>{% if page.kind == 'workshop' %}DANS CET ATELIER{% elsif page.kind == 'project' and page.step > 0 %}DANS CETTE ÉTAPE{% elsif page.kind == 'project' %}DANS CE PROJET{% else %}DANS CE CHAPITRE{% endif %}</p>
@@ -17,7 +25,7 @@
   {% endif %}
   {% endif %}
 
-  {% if page.objectives %}
+  {% if page.objectives and rail_collapsed == false %}
   <section aria-labelledby="rail-objectives">
     <p class="rail-label" id="rail-objectives"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>OBJECTIFS</p>
     <ul class="rail-list">{% for o in page.objectives %}<li>{{ o | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ul>
