@@ -2,15 +2,19 @@
   An action button in a slot's detail, always opened in a new tab (the agenda stays open).
   include.link: {kind, id | url | code, label (optional), anchor (optional, a section id of the chapter or project page)}.
   kind: chapitre (id of a chapter), projet (id of a project page or step), atelier (id of a workshop), slides, kit, video, url (url), menti (code), teams (url).
+  include.more: true renders a plain list item for « Pour aller plus loin » instead of a button (a chapter shows its title and its duration).
 {%- endcomment -%}
 {%- assign l = include.link -%}
+{%- comment -%} Include variables are shared between calls: reset the optional ones. {%- endcomment -%}
+{%- assign meta = nil -%}{%- assign ptitle = nil -%}{%- assign p = nil -%}
 {%- assign href = l.url -%}
 {%- assign text = l.label -%}
 {%- case l.kind -%}
 {%- when "chapitre" -%}
   {%- assign p = site.pages | where: "id", l.id | first -%}
   {%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- endif -%}
-  {%- capture default_text %}Lire « {{ ptitle | default: l.id }} »{% endcapture -%}
+  {%- if include.more -%}{%- assign default_text = ptitle | default: l.id -%}{%- if p.duration -%}{%- assign meta = p.duration | append: "" | replace: "min", " min" | replace: "h", " h " | replace: "  ", " " | strip -%}{%- endif -%}
+  {%- else -%}{%- capture default_text %}Lire « {{ ptitle | default: l.id }} »{% endcapture -%}{%- endif -%}
 {%- when "projet" -%}
   {%- assign p = site.pages | where: "id", l.id | first -%}
   {%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- endif -%}
@@ -29,6 +33,9 @@
 {%- else -%}{%- assign default_text = "Ouvrir le lien" -%}
 {%- endcase -%}
 {%- if l.anchor and href -%}{%- assign href = href | append: '#' | append: l.anchor -%}{%- endif -%}
+{%- if include.more -%}
+<li class="agenda-more"><a href="{{ href }}" target="_blank" rel="noopener">{{ text | default: default_text }}<span class="visually-hidden"> (nouvel onglet)</span></a>{% if meta %}<span class="agenda-more__meta"> · {{ meta }}</span>{% endif %}</li>
+{%- else -%}
 {%- if l.kind == "menti" -%}<span class="agenda-action-group">{%- endif -%}
 <a class="agenda-action{% if include.primary %} agenda-action--primary{% endif %}{% if l.kind == "projet" %} agenda-action--projet{% endif %}" href="{{ href }}" target="_blank" rel="noopener">
   {% include agenda/icon.html type=l.kind %}
@@ -42,4 +49,5 @@
   <span class="agenda-copy__done" aria-hidden="true">{% include agenda/icon.html type="check" %}Copié</span>
 </button>
 </span>
+{%- endif -%}
 {%- endif -%}

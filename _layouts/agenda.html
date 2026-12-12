@@ -137,17 +137,34 @@
             <p class="agenda-dialog__kicker">{% include agenda/icon.html type=slot.type %}{{ type_label | upcase }} · {{ day_label | upcase }}</p>
             <h2 class="agenda-dialog__title" id="{{ sid }}-title">{{ slot.title }}</h2>
             <p class="agenda-dialog__when"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6v6l4 2"/></svg>{{ start_label }} - {{ end_label }} · {{ duration | strip }}<span class="agenda-dialog__now">EN COURS</span></p>
-            {% if slot.description %}<p class="agenda-dialog__desc">{{ slot.description }}</p>{% endif %}
+            {%- comment -%}
+              Slot detail, in this order: description, before (« Avant de commencer »), todo (« Ce que tu fais »), done (« Tu as fini quand »),
+              all in Markdown (a string, or a list for a bulleted list); then read, optional, questions; then the action buttons;
+              then « Pour aller plus loin », a plain list of links. A chapitre link goes to « Pour aller plus loin » (except in a lecture slot,
+              where the chapters are the reading itself), every other link is a button; more: true or more: false on a link forces its place.
+            {%- endcomment -%}
+            {% if slot.description %}<div class="agenda-dialog__desc">{{ slot.description | markdownify }}</div>{% endif %}
+            {% if slot.before %}{% include agenda/rubric.html label="Avant de commencer" value=slot.before %}{% endif %}
+            {% if slot.todo %}{% include agenda/rubric.html label="Ce que tu fais" value=slot.todo %}{% endif %}
+            {% if slot.done %}{% include agenda/rubric.html label="Tu as fini quand" value=slot.done class="agenda-dialog__done" %}{% endif %}
             {% if slot.read %}<p class="agenda-dialog__label">À lire</p><ul class="agenda-dialog__list">{% for r in slot.read %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
             {% if slot.optional %}<p class="agenda-dialog__label">Si vous avez le temps</p><ul class="agenda-dialog__list">{% for r in slot.optional %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
             {% if slot.questions %}<p class="agenda-dialog__label">Les questions, à répondre dans le chat</p><ol class="agenda-dialog__list">{% for q in slot.questions %}<li>{{ q }}</li>{% endfor %}</ol>{% endif %}
-            {% if slot.links %}
+            {% assign buttons = "" | split: "" %}{% assign more_links = "" | split: "" %}
+            {% for l in slot.links %}
+              {% if l.more == true %}{% assign more_links = more_links | push: l %}
+              {% elsif l.more == false %}{% assign buttons = buttons | push: l %}
+              {% elsif l.kind == "chapitre" and slot.type != "lecture" %}{% assign more_links = more_links | push: l %}
+              {% else %}{% assign buttons = buttons | push: l %}{% endif %}
+            {% endfor %}
+            {% if buttons.size > 0 %}
             <div class="agenda-dialog__links">
-              {% for l in slot.links %}{% include agenda/link.html link=l primary=forloop.first %}{% endfor %}
+              {% for l in buttons %}{% include agenda/link.html link=l primary=forloop.first %}{% endfor %}
             </div>
             {% endif %}
             {%- comment -%} Live coding note: live_note (free text) wins, then the Teams default when the session has a teams link, then a neutral sentence. live_url (or teams) adds the join link, live_label renames it. {%- endcomment -%}
             {% if slot.type == "live" %}{% capture live_text %}{% if s.live_note %}{{ s.live_note }}{% elsif s.teams %}Rendez-vous sur Teams : je partage mon écran, vous posez vos questions en direct.{% else %}Je partage mon écran, vous posez vos questions en direct.{% endif %}{% endcapture %}{% assign live_url = s.live_url | default: s.teams %}<p class="agenda-dialog__live">{% include agenda/icon.html type="teams" %}<span>{{ live_text | strip }}{% if live_url %} <a href="{{ live_url }}" target="_blank" rel="noopener">{{ s.live_label | default: "Rejoindre la réunion" }}<span class="visually-hidden"> (nouvel onglet)</span></a>{% endif %}</span></p>{% endif %}
+            {% if more_links.size > 0 %}<p class="agenda-dialog__label">Pour aller plus loin</p><ul class="agenda-dialog__more">{% for l in more_links %}{% include agenda/link.html link=l more=true %}{% endfor %}</ul>{% endif %}
           </template>
           {% endfor %}
         </div>

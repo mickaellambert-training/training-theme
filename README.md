@@ -12,7 +12,7 @@ The Jekyll theme of my private training site (formation.mickaellambert.fr, Cloud
 | --- | --- |
 | `chapter` | Chapters (`/chapters/<id>/`, blue accent), workshops (`/workshops/<id>/`, `kind: workshop`, orange accent) and projects (`/projects/<project>/<step>/`, `kind: project`, amber accent). |
 | `minimal` | Simple pages: the site home page, this documentation. Header band, then the Markdown content in the reading column. |
-| `agenda` | A session agenda (`session: <code>` in the front matter, data in the site's `_data/sessions/<code>.yml`): week grid, filter by slot type, "now" line, slot detail in a `<dialog>`, one day at a time on phones. `assets/css/agenda.css`, `assets/js/agenda.js`. Slot types: `cours`, `lecture`, `atelier`, `live`, `fil-rouge`, `evaluation`, `organisation` (opening, set-up, wrap-up: neither teaching nor practice), `pause`. Resources: an optional `resources` list (`kind`, `id` or `url`, `label`, `description`, `soon: true` for a card shown without a link) and `resources_intro`, shown as cards under the grid. Data format: see the comments at the top of a session file. Live coding note: `live_note` (free text, e.g. the room's video system), `live_url` and `live_label` for the join link; without them, a `teams` link gives the Teams sentence and no link gives a neutral one. |
+| `agenda` | A session agenda (`session: <code>` in the front matter, data in the site's `_data/sessions/<code>.yml`): week grid, filter by slot type, "now" line, slot detail in a `<dialog>`, one day at a time on phones. `assets/css/agenda.css`, `assets/js/agenda.js`. Slot types: `cours`, `lecture`, `atelier`, `live`, `fil-rouge`, `evaluation`, `organisation` (opening, set-up, wrap-up: neither teaching nor practice), `pause`. Resources: an optional `resources` list (`kind`, `id` or `url`, `label`, `description`, `soon: true` for a card shown without a link) and `resources_intro`, shown as cards under the grid. Slot detail: see [Agenda slots](#agenda-slots) below. Live coding note: `live_note` (free text, e.g. the room's video system), `live_url` and `live_label` for the join link; without them, a `teams` link gives the Teams sentence and no link gives a neutral one. |
 
 ## Installation
 
@@ -115,6 +115,46 @@ What changes with `kind: project`:
 - the bottom navigation goes to the previous and the next step only.
 
 In an agenda, link a step with `kind: projet` and the step's `id`: the button reads « Étape N : title ». Add `anchor: <section id>` to any link to open the page at that section (for example `anchor: setup`).
+
+## Agenda slots
+
+A slot of `_data/sessions/<code>.yml` has `start`, `end`, `type`, `title`, then optional fields, shown in the slot detail in this order:
+
+| Field | Label in the detail | Content |
+| --- | --- | --- |
+| `description` | (none) | What the slot is about, in one or two short sentences. Markdown: inline code, bold, links, short lists. |
+| `before` | « Avant de commencer » | What must be ready before starting. Markdown, or a list of Markdown items. |
+| `todo` | « Ce que tu fais » | What the learner does. A list of Markdown items (or one Markdown string). |
+| `done` | « Tu as fini quand » | The success criterion, set apart in green. Markdown, or a list. |
+| `read` | « À lire » | A list of plain texts (sections to read). |
+| `optional` | « Si vous avez le temps » | A list of plain texts. |
+| `questions` | « Les questions, à répondre dans le chat » | A numbered list of plain texts. |
+| `links` | (buttons, then « Pour aller plus loin ») | See below. |
+
+`links` is a list of `{kind, id | url | code, label, anchor, more}`, always opened in a new tab:
+
+- `kind`: `projet` (id of a project page or step, button « Étape N : title »), `atelier` (id), `chapitre` (id), `slides`, `kit`, `video`, `url`, `teams` (url), `menti` (code, with a copy button). `label` replaces the default text, `anchor` opens the page at a section.
+- Every link is an action button, the first one in the accent colour, except `chapitre` links: they go to « Pour aller plus loin », a plain list of links under the buttons (chapter title, then its `duration` when the chapter has one), so a chapter does not read as compulsory. In a `lecture` slot, chapters stay buttons: they are the reading itself.
+- `more: true` sends any link to « Pour aller plus loin »; `more: false` keeps a chapter as a button (« Lire « title » »).
+
+All the new fields are optional: a slot without them shows as before.
+
+```yml
+- start: "11:30"
+  end: "12:30"
+  type: fil-rouge
+  title: "Étape 1 : récupérer les Pokémon"
+  description: "Tu remplis `js/data.js` : tu charges les 151 Pokémon et tu les prépares pour l'affichage."
+  before: "Ton dépôt créé depuis le dépôt de départ, et cloné."
+  todo:
+    - "Les fonctions ★ d'abord."
+    - "Puis ★★ et ★★★ si tu as le temps."
+  done: "`tests.html` affiche au moins 9 sur 12."
+  links:
+    - { kind: projet, id: pokedex-01, label: "Ouvrir l'étape 1" }
+    - { kind: slides, url: /sessions/…/slides/l-essentiel-de-javascript.pdf, label: "Slides du cours" }
+    - { kind: chapitre, id: js-fetch }
+```
 
 ## Deploy
 

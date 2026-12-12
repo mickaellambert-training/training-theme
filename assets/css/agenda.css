@@ -101,6 +101,23 @@ body.is-agenda { --accent: var(--orange); --accent-texte: var(--orange-texte); -
 .agenda-dialog__now { display: none; margin-left: 6px; font-size: 12px; font-weight: 500; letter-spacing: .18em; color: var(--orange-texte); }
 .agenda-dialog.is-now .agenda-dialog__now { display: inline; }
 .agenda-dialog__desc { margin: 20px 0 0; font-size: 18px; line-height: 1.65; }
+/* Description and sections in Markdown: paragraphs, short lists, inline code (the inline code style comes from style.css, .chapter code). */
+.agenda-dialog__md { margin: 8px 0 0; font-size: 17px; line-height: 1.6; }
+.agenda-dialog__desc > *, .agenda-dialog__md > * { margin: 0; }
+.agenda-dialog__desc > * + *, .agenda-dialog__md > * + * { margin-top: 10px; }
+.agenda-dialog__desc :is(ul, ol), .agenda-dialog__md :is(ul, ol) { padding-left: 1.4em; }
+.agenda-dialog__desc li + li, .agenda-dialog__md li + li { margin-top: 6px; }
+.agenda-dialog__desc li > :is(ul, ol), .agenda-dialog__md li > :is(ul, ol) { margin-top: 6px; }
+.agenda-dialog__body code { overflow-wrap: anywhere; }
+ul.agenda-dialog__md { padding-left: 1.4em; }
+/* « Tu as fini quand » : the success criterion, set apart in green. */
+.agenda-dialog__done { padding: 10px 14px; border-left: 3px solid var(--vert-texte); border-radius: 0 4px 4px 0; background: var(--vert-fond); }
+ul.agenda-dialog__done { padding-left: calc(14px + 1.4em); }
+/* « Pour aller plus loin » : plain links, not buttons (the chapters are optional). */
+.agenda-dialog__more { margin: 8px 0 0; padding-left: 1.4em; font-size: 16px; line-height: 1.6; }
+.agenda-dialog__more li + li { margin-top: 4px; }
+.agenda-dialog__more a { font-weight: 500; }
+.agenda-more__meta { color: var(--legende); white-space: nowrap; }
 .agenda-dialog__label { margin: 20px 0 0; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .agenda-dialog__list { margin: 8px 0 0; padding-left: 1.4em; font-size: 17px; line-height: 1.6; }
 .agenda-dialog__list li + li { margin-top: 6px; }

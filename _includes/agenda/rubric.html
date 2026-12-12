@@ -1,0 +1,14 @@
+{%- comment -%}
+  An optional section of a slot's detail: a small label, then Markdown content.
+  include.label: the label. include.value: a Markdown string, or a list of Markdown strings (shown as a bulleted list, inline Markdown per item).
+  include.class: an extra class for the content (optional).
+{%- endcomment -%}
+{%- assign v = include.value -%}
+{%- assign v_json = v | jsonify -%}
+{%- assign v_first = v_json | slice: 0 -%}
+<p class="agenda-dialog__label">{{ include.label }}</p>
+{%- if v_first == "[" %}
+<ul class="agenda-dialog__list agenda-dialog__md{% if include.class %} {{ include.class }}{% endif %}">{% for item in v %}<li>{{ item | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ul>
+{%- else %}
+<div class="agenda-dialog__md{% if include.class %} {{ include.class }}{% endif %}">{{ v | markdownify }}</div>
+{%- endif -%}
