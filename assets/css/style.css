@@ -604,6 +604,44 @@ html:has(.ch-drawer[open]) { overflow: hidden; }
 @media (max-width: 760px) { .ch-duo { grid-template-columns: 1fr; } }
 @media print { .ch-duo { break-inside: avoid; } }
 
+/* ---------- Onglets par système : les étapes de Windows, Mac ou Linux, une seule à la fois ---------- */
+/* <div class="ch-os" markdown="1"> puis un <div class="ch-os__panel" data-os="windows|mac|linux" markdown="1"> par système.
+   Le script ajoute la barre d'onglets (.is-ready). Sans script et à l'impression : tous les panneaux, chacun sous son titre. */
+.ch-os { margin: 28px 0 36px; background: #FFFFFF; border: 1px solid var(--ligne); border-radius: 12px; }
+.ch-os__tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px; background: var(--creme-fonce); border-bottom: 1px solid var(--ligne); border-radius: 12px 12px 0 0; }
+.ch-os__tabs [role="tab"] { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 16px; font: inherit; font-size: 15px; color: var(--encre-douce); cursor: pointer; min-height: 44px; }
+.ch-os__tabs [role="tab"]:hover { color: var(--encre); }
+.ch-os__tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 700; color: var(--encre); }
+.chapter .ch-os__tabs [role="tab"]:focus-visible { outline-offset: -3px; }
+.ch-os__panel { padding: 20px 24px 24px; font-size: 18px; line-height: 1.6; }
+.ch-os__panel + .ch-os__panel { border-top: 1px solid var(--ligne); }
+.ch-os.is-ready .ch-os__panel { border-top: 0; }
+.ch-os__panel::before { display: block; margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-texte); }
+.ch-os__panel[data-os="windows"]::before { content: "Windows"; }
+.ch-os__panel[data-os="mac"]::before { content: "Mac"; }
+.ch-os__panel[data-os="linux"]::before { content: "Linux"; }
+.ch-os__panel[data-os="mac linux"]::before { content: "Mac et Linux"; }
+.ch-os__panel[data-os="windows linux"]::before { content: "Windows et Linux"; }
+.ch-os__panel[data-os="windows mac"]::before { content: "Windows et Mac"; }
+.ch-os__panel[data-label]::before { content: attr(data-label); }
+.ch-os.is-ready .ch-os__panel::before { display: none; }
+.ch-os__panel > :last-child { margin-bottom: 0; }
+.ch-os__panel p { margin: 0 0 12px; }
+.ch-os__panel :is(ol, ul) { margin: 0 0 16px; padding-left: 26px; }
+.ch-os__panel li { margin-bottom: 8px; padding-left: 4px; }
+.ch-os__panel li > :is(p, ul, ol) { margin: 6px 0 0; }
+.ch-os__panel .ch-code, .ch-os__panel .ch-hints { margin: 12px 0 16px; }
+.ch-os__panel .ch-warning { margin: 30px 0 16px; }
+.ch-os__panel .ch-tip { margin: 20px 0 16px; }
+@media (max-width: 600px) { .ch-os__panel { padding: 16px 16px 20px; } .ch-os__tabs { padding: 0 4px; } .ch-os__tabs [role="tab"] { padding: 10px 12px; } }
+@media print {
+  .ch-os { break-inside: auto; }
+  .ch-os__tabs { display: none !important; }
+  .ch-os__panel[hidden] { display: block !important; }
+  .ch-os.is-ready .ch-os__panel::before { display: block; }
+  .ch-os.is-ready .ch-os__panel + .ch-os__panel { border-top: 1px solid var(--ligne); }
+}
+
 /* ---------- Rail replié par défaut (fiche : rail: collapsed) ---------- */
 /* Pour les ateliers en duo : pas de colonne de gauche. Tout s'aligne sur un axe central : le texte commun aux deux rôles
    garde sa largeur de lecture, les étapes en duo et les titres de partie débordent des deux côtés à égalité.

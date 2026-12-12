@@ -323,6 +323,59 @@ function playground(div) {
   </section>`;
 }
 
+// ---------- Onglets par système (Windows, Mac, Linux) ----------
+// Le système choisi vaut pour tous les groupes de la page et reste mémorisé (localStorage) ; à la première visite,
+// il est deviné d'après le navigateur. Un téléphone ou une tablette ne devine rien : le premier onglet s'affiche.
+const OS_KEY = 'ml-chapters:os';
+const OS_LABELS = { windows: 'Windows', mac: 'Mac', linux: 'Linux' };
+let currentOs = '';
+const osList = (value) => (value || '').toLowerCase().split(/\s+/).filter(Boolean);
+function osLabel(panel) {
+  if (panel.dataset.label) return panel.dataset.label;
+  const names = osList(panel.dataset.os).map((os) => OS_LABELS[os] || os);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] || 'Autre';
+}
+function detectOs() {
+  const ua = `${navigator.userAgentData?.platform || ''} ${navigator.platform || ''} ${navigator.userAgent || ''}`;
+  if (/android|iphone|ipad|ipod|cros/i.test(ua) || navigator.userAgentData?.mobile) return '';
+  if (/windows|win32|win64/i.test(ua)) return 'windows';
+  if (/mac/i.test(ua)) return 'mac';
+  if (/linux|x11/i.test(ua)) return 'linux';
+  return '';
+}
+function preferredOs() {
+  let saved = '';
+  try { saved = localStorage.getItem(OS_KEY) || ''; } catch { saved = ''; }
+  return saved || detectOs();
+}
+// Affiche le système os dans chaque groupe qui a un panneau pour lui ; un groupe qui n'en a pas garde son panneau
+// (ou montre le premier). Le groupe cliqué (only) prend l'onglet cliqué (onlyTab), même s'il couvre plusieurs systèmes.
+function showOs(os, only, onlyTab) {
+  currentOs = os || currentOs;
+  for (const group of document.querySelectorAll('.ch-os.is-ready')) {
+    const tabs = [...group.querySelectorAll(':scope > .ch-os__tabs > [role="tab"]')];
+    const pick = (group === only && onlyTab) || tabs.find((t) => osList(t.dataset.os).includes(os))
+      || tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
+    for (const t of tabs) {
+      const on = t === pick;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    }
+  }
+}
+// Un lien vers une ancre cachée dans un panneau (#…) ouvre d'abord ce panneau.
+function revealTarget() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = id ? document.getElementById(id) : null;
+  const panel = target?.closest('.ch-os__panel[hidden]');
+  if (!panel) return;
+  const tab = document.getElementById(panel.getAttribute('aria-labelledby'));
+  const oses = osList(tab.dataset.os);
+  showOs(oses.includes(currentOs) ? currentOs : oses[0], panel.closest('.ch-os'), tab);
+  target.scrollIntoView();
+}
+window.addEventListener('hashchange', revealTarget);
+
 // ---------- Transformation ----------
 
 if (main) {
@@ -353,6 +406,28 @@ if (main) {
     });
     first.before(tabs); group.forEach((d) => d.remove());
   }
+
+  // Onglets par système : <div class="ch-os" markdown="1">, puis un <div class="ch-os__panel" data-os="windows" markdown="1">
+  // par système (windows, mac, linux ; plusieurs séparés par une espace : data-os="mac linux"). Contenu Markdown libre.
+  // Sans JavaScript (et à l'impression), tous les panneaux s'affichent, chacun avec son titre.
+  for (const group of main.querySelectorAll('.ch-os')) {
+    const panels = [...group.children].filter((p) => p.classList.contains('ch-os__panel'));
+    if (!panels.length) continue;
+    const uid = Math.random().toString(36).slice(2, 8);
+    const list = el(`<div class="ch-os__tabs" role="tablist" aria-label="Ton système"></div>`);
+    panels.forEach((p, i) => {
+      const id = `os-${uid}-${i}`;
+      const label = osLabel(p);
+      list.insertAdjacentHTML('beforeend', `<button type="button" role="tab" id="${id}" aria-controls="${id}-p" aria-selected="false" tabindex="-1" data-os="${escapeHtml(p.dataset.os || '')}">${escapeHtml(label)}</button>`);
+      Object.assign(p, { id: `${id}-p`, hidden: true });
+      p.dataset.label = label;
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', id);
+    });
+    group.prepend(list);
+    group.classList.add('is-ready');
+  }
+  if (main.querySelector('.ch-os.is-ready')) { showOs(preferredOs()); revealTarget(); }
 
   // Indices et solution successifs : regroupés dans une même liste de dépliants.
   for (const div of blocks()) {
@@ -401,7 +476,7 @@ if (main) {
   // Une note suivie d'une autre note ou d'un bloc qui passe sous la marge (titre, liste de chapitres, code…)
   // reste aussi dans le texte : sinon ce bloc descend sous la note et laisse un grand vide dans la colonne.
   if (window.matchMedia('(min-width: 1280px)').matches) {
-    const clearing = 'h1, h2, .ch-side, .ch-code, .ch-fill, .ch-mistake, .ch-tabs, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, figure, table, .ch-warning, .ch-tip, .chapter-resources';
+    const clearing = 'h1, h2, .ch-side, .ch-code, .ch-fill, .ch-mistake, .ch-tabs, .ch-os, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, figure, table, .ch-warning, .ch-tip, .chapter-resources';
     for (const note of main.querySelectorAll(':scope > .ch-side')) {
       const prev = note.previousElementSibling;
       const next = note.nextElementSibling;
@@ -493,13 +568,28 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   const tab = e.target.closest?.('[role="tab"]');
-  if (!tab || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
   const tabs = [...tab.parentElement.children];
-  const next = tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+  const i = tabs.indexOf(tab);
+  const next = { ArrowRight: tabs[(i + 1) % tabs.length], ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs.at(-1) }[e.key];
   selectTab(next); next.focus();
 });
 
+// Onglets par système : un clic choisit le système pour tous les groupes de la page, sans faire sauter la lecture
+// (les groupes au-dessus changent de hauteur : on garde l'onglet cliqué à la même place à l'écran).
+function selectOsTab(tab) {
+  const wanted = osList(tab.dataset.os);
+  const os = wanted.includes(currentOs) ? currentOs : wanted[0];
+  if (!os) return;
+  const top = tab.getBoundingClientRect().top;
+  showOs(os, tab.closest('.ch-os'), tab);
+  window.scrollBy({ top: tab.getBoundingClientRect().top - top, behavior: 'instant' });
+  try { localStorage.setItem(OS_KEY, os); } catch { /* stockage indisponible : le choix vaut pour la page */ }
+}
+
 function selectTab(tab) {
+  if (tab.closest('.ch-os')) { selectOsTab(tab); return; }
   const list = tab.parentElement;
   for (const t of list.children) {
     const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;

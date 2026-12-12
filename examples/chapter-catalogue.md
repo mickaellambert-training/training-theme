@@ -69,6 +69,36 @@ $ node hello.js
 Bonjour !
 ```
 
+Des étapes qui dépendent du système, un onglet par système (le tien est choisi d'office) :
+
+<div class="ch-os" markdown="1">
+<div class="ch-os__panel" data-os="windows" markdown="1">
+
+1. Télécharge l'installateur sur [nodejs.org](https://nodejs.org/).
+2. Lance-le et garde les options par défaut.
+3. Ouvre **Git Bash** et vérifie :
+
+   ```terminal
+   $ node --version
+   ```
+
+</div>
+<div class="ch-os__panel" data-os="mac linux" markdown="1">
+
+1. Installe Node avec ton gestionnaire de paquets (`brew install node` sur Mac).
+2. Ouvre un terminal et vérifie :
+
+   ```terminal
+   $ node --version
+   ```
+
+```warning
+Une commande « introuvable » ? Ferme et rouvre ton terminal.
+```
+
+</div>
+</div>
+
 ![Schéma : le paramètre name reçoit l'argument Bob](https://placehold.co/660x200/E7DFD2/1F2A44?text=Schema "Le paramètre reçoit l'argument au moment de l'appel.")
 
 ## Les encadrés
