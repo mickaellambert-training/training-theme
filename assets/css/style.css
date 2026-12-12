@@ -667,3 +667,6 @@ html:has(.ch-drawer[open]) { overflow: hidden; }
   .rail-collapsed .rail-fold__body { padding: 8px 18px 20px; }
   .rail-collapsed .chapter-content { flex: none; width: 100%; max-width: none; }
 }
+
+/* Pas de mot isolé sur la dernière ligne d'un paragraphe (navigateurs récents ; ignoré ailleurs). */
+.chapter-content :is(p, li) { text-wrap: pretty; }

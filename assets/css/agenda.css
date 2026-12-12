@@ -250,3 +250,6 @@ a.agenda-resource__name:focus-visible { outline: none; }
 .agenda-resource__soon { margin: 2px 0 0; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--legende); }
 .agenda-resource__desc { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--encre-douce); }
 .agenda-resource.is-soon { background: transparent; border-style: dashed; }
+
+/* Pas de mot isolé sur la dernière ligne d'un paragraphe (navigateurs récents ; ignoré ailleurs). */
+.agenda-dialog__body :is(p, li), .agenda-dialog__title { text-wrap: pretty; }
