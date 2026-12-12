@@ -329,6 +329,8 @@ function playground(div) {
 const OS_KEY = 'ml-chapters:os';
 const OS_LABELS = { windows: 'Windows', mac: 'Mac', linux: 'Linux' };
 let currentOs = '';
+// La date du jour en heure locale, au format des attributs data-date (AAAA-MM-JJ).
+const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const osList = (value) => (value || '').toLowerCase().split(/\s+/).filter(Boolean);
 function osLabel(panel) {
   if (panel.dataset.label) return panel.dataset.label;
@@ -363,15 +365,18 @@ function showOs(os, only, onlyTab) {
     }
   }
 }
-// Un lien vers une ancre cachée dans un panneau (#…) ouvre d'abord ce panneau.
+// Un lien vers une ancre cachée dans un panneau (#…) ouvre d'abord ce panneau (onglets par système ou génériques).
 function revealTarget() {
   const id = decodeURIComponent(location.hash.slice(1));
   const target = id ? document.getElementById(id) : null;
-  const panel = target?.closest('.ch-os__panel[hidden]');
+  const panel = target?.closest('.ch-os__panel[hidden], .ch-tabs-panels__panel[hidden]');
   if (!panel) return;
   const tab = document.getElementById(panel.getAttribute('aria-labelledby'));
-  const oses = osList(tab.dataset.os);
-  showOs(oses.includes(currentOs) ? currentOs : oses[0], panel.closest('.ch-os'), tab);
+  if (panel.classList.contains('ch-tabs-panels__panel')) selectPanelTab(tab);
+  else {
+    const oses = osList(tab.dataset.os);
+    showOs(oses.includes(currentOs) ? currentOs : oses[0], panel.closest('.ch-os'), tab);
+  }
   target.scrollIntoView();
 }
 window.addEventListener('hashchange', revealTarget);
@@ -407,27 +412,44 @@ if (main) {
     first.before(tabs); group.forEach((d) => d.remove());
   }
 
-  // Onglets par système : <div class="ch-os" markdown="1">, puis un <div class="ch-os__panel" data-os="windows" markdown="1">
-  // par système (windows, mac, linux ; plusieurs séparés par une espace : data-os="mac linux"). Contenu Markdown libre.
-  // Sans JavaScript (et à l'impression), tous les panneaux s'affichent, chacun avec son titre.
-  for (const group of main.querySelectorAll('.ch-os')) {
-    const panels = [...group.children].filter((p) => p.classList.contains('ch-os__panel'));
-    if (!panels.length) continue;
-    const uid = Math.random().toString(36).slice(2, 8);
-    const list = el(`<div class="ch-os__tabs" role="tablist" aria-label="Ton système"></div>`);
-    panels.forEach((p, i) => {
-      const id = `os-${uid}-${i}`;
-      const label = osLabel(p);
-      list.insertAdjacentHTML('beforeend', `<button type="button" role="tab" id="${id}" aria-controls="${id}-p" aria-selected="false" tabindex="-1" data-os="${escapeHtml(p.dataset.os || '')}">${escapeHtml(label)}</button>`);
-      Object.assign(p, { id: `${id}-p`, hidden: true });
-      p.dataset.label = label;
-      p.setAttribute('role', 'tabpanel');
-      p.setAttribute('aria-labelledby', id);
-    });
-    group.prepend(list);
-    group.classList.add('is-ready');
+  // Onglets à panneaux, deux variantes qui partagent la même construction (Markdown libre dans chaque panneau ;
+  // sans JavaScript et à l'impression, tous les panneaux s'affichent, chacun avec son titre) :
+  // - par système : <div class="ch-os" markdown="1">, puis un <div class="ch-os__panel" data-os="windows" markdown="1">
+  //   par système (windows, mac, linux ; plusieurs séparés par une espace : data-os="mac linux") ;
+  // - génériques : <div class="ch-tabs-panels" markdown="1">, puis un <div class="ch-tabs-panels__panel" data-label="Lundi"
+  //   markdown="1"> par onglet ; data-date="AAAA-MM-JJ" (facultatif) ouvre d'office le panneau du jour, sinon le premier.
+  const panelGroups = [
+    { group: '.ch-os', prefix: 'os', label: osLabel, aria: () => 'Ton système' },
+    { group: '.ch-tabs-panels', prefix: 'tp', label: (p, i) => p.dataset.label || `Onglet ${i + 1}`, aria: (g) => g.dataset.label || 'Onglets' },
+  ];
+  for (const kind of panelGroups) {
+    const base = kind.group.slice(1);
+    for (const group of main.querySelectorAll(kind.group)) {
+      const panels = [...group.children].filter((p) => p.classList.contains(`${base}__panel`));
+      if (!panels.length) continue;
+      const uid = Math.random().toString(36).slice(2, 8);
+      const list = el(`<div class="${base}__tabs" role="tablist" aria-label="${escapeHtml(kind.aria(group))}"></div>`);
+      panels.forEach((p, i) => {
+        const id = `${kind.prefix}-${uid}-${i}`;
+        const label = kind.label(p, i);
+        const os = p.dataset.os ? ` data-os="${escapeHtml(p.dataset.os)}"` : '';
+        list.insertAdjacentHTML('beforeend', `<button type="button" role="tab" id="${id}" aria-controls="${id}-p" aria-selected="false" tabindex="-1"${os}>${escapeHtml(label)}</button>`);
+        Object.assign(p, { id: `${id}-p`, hidden: true });
+        p.dataset.label = label;
+        p.setAttribute('role', 'tabpanel');
+        p.setAttribute('aria-labelledby', id);
+      });
+      group.prepend(list);
+      group.classList.add('is-ready');
+      if (kind.prefix === 'tp') {
+        const today = localDate();
+        const pick = panels.find((p) => p.dataset.date === today) || panels[0];
+        selectPanelTab(document.getElementById(pick.getAttribute('aria-labelledby')), false);
+      }
+    }
   }
-  if (main.querySelector('.ch-os.is-ready')) { showOs(preferredOs()); revealTarget(); }
+  if (main.querySelector('.ch-os.is-ready')) showOs(preferredOs());
+  if (main.querySelector('.ch-os.is-ready, .ch-tabs-panels.is-ready')) revealTarget();
 
   // Indices et solution successifs : regroupés dans une même liste de dépliants.
   for (const div of blocks()) {
@@ -476,7 +498,7 @@ if (main) {
   // Une note suivie d'une autre note ou d'un bloc qui passe sous la marge (titre, liste de chapitres, code…)
   // reste aussi dans le texte : sinon ce bloc descend sous la note et laisse un grand vide dans la colonne.
   if (window.matchMedia('(min-width: 1280px)').matches) {
-    const clearing = 'h1, h2, .ch-side, .ch-code, .ch-fill, .ch-mistake, .ch-tabs, .ch-os, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, figure, table, .ch-warning, .ch-tip, .chapter-resources';
+    const clearing = 'h1, h2, .ch-side, .ch-code, .ch-fill, .ch-mistake, .ch-tabs, .ch-os, .ch-tabs-panels, .ch-play, .ch-brief, .ch-chapters, .ch-mission, .ch-hints, .ch-quiz, figure, table, .ch-warning, .ch-tip, .chapter-resources';
     for (const note of main.querySelectorAll(':scope > .ch-side')) {
       const prev = note.previousElementSibling;
       const next = note.nextElementSibling;
@@ -588,8 +610,19 @@ function selectOsTab(tab) {
   try { localStorage.setItem(OS_KEY, os); } catch { /* stockage indisponible : le choix vaut pour la page */ }
 }
 
+// Onglets génériques : un clic n'ouvre que son groupe, sans mémoire ni synchronisation ; même garde de défilement.
+function selectPanelTab(tab, keepPlace = true) {
+  const top = tab.getBoundingClientRect().top;
+  for (const t of tab.parentElement.children) {
+    const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  }
+  if (keepPlace) window.scrollBy({ top: tab.getBoundingClientRect().top - top, behavior: 'instant' });
+}
+
 function selectTab(tab) {
-  if (tab.closest('.ch-os')) { selectOsTab(tab); return; }
+  if (tab.parentElement.classList.contains('ch-os__tabs')) { selectOsTab(tab); return; }
+  if (tab.parentElement.classList.contains('ch-tabs-panels__tabs')) { selectPanelTab(tab); return; }
   const list = tab.parentElement;
   for (const t of list.children) {
     const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;

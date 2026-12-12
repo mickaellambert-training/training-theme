@@ -99,6 +99,35 @@ Une commande « introuvable » ? Ferme et rouvre ton terminal.
 </div>
 </div>
 
+Des consignes qui changent selon le jour (ou le rôle, la variante), un onglet par cas. Avec `data-date`, l'onglet du jour s'ouvre d'office :
+
+<div class="ch-tabs-panels" data-label="Jour de la session" markdown="1">
+<div class="ch-tabs-panels__panel" data-label="Lundi" data-date="2026-12-14" markdown="1">
+
+1. Pousse ton dernier commit sur ta branche `day-1`.
+2. Copie le lien de ta branche :
+
+   ```terminal
+   $ git push
+   ```
+
+</div>
+<div class="ch-tabs-panels__panel" data-label="Mardi" data-date="2026-12-15" markdown="1">
+
+Même geste, sur ta branche `day-2`.
+
+```tip
+Le lien de ta branche se copie depuis GitHub : menu des branches, choisis `day-2`, puis copie l'adresse de la page.
+```
+
+</div>
+<div class="ch-tabs-panels__panel" data-label="Mercredi" data-date="2026-12-16" markdown="1">
+
+Même geste, sur ta branche `day-3`.
+
+</div>
+</div>
+
 ![Schéma : le paramètre name reçoit l'argument Bob](https://placehold.co/660x200/E7DFD2/1F2A44?text=Schema "Le paramètre reçoit l'argument au moment de l'appel.")
 
 ## Les encadrés
