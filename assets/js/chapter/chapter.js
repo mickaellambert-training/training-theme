@@ -735,7 +735,10 @@ document.addEventListener('change', (e) => {
   fs.querySelectorAll('label').forEach((l) => { l.classList.remove('is-right', 'is-wrong'); l.querySelector('.ch-verdict')?.remove(); });
   const label = radio.closest('label'); const ok = label.dataset.ok === 'true';
   label.classList.add(ok ? 'is-right' : 'is-wrong', 'is-answered');
-  label.insertAdjacentHTML('beforeend', `<b class="ch-verdict">${ok ? 'Bonne réponse' : 'Pas tout à fait'}</b>`);
+  // Bonne réponse : une simple coche (le texte reste pour les lecteurs d'écran), pour laisser la place à la réponse.
+  label.insertAdjacentHTML('beforeend', ok
+    ? `<b class="ch-verdict ch-verdict--ok">${icon('check')}<span class="visually-hidden">Bonne réponse</span></b>`
+    : '<b class="ch-verdict">Pas tout à fait</b>');
   fs.querySelector('.ch-explain').innerHTML = ok ? inline(fs.dataset.explain || '') : 'Relis la partie concernée et réessaie.';
   // Le score retient la première réponse ; on peut ensuite réessayer autant qu'on veut.
   if (!fs.dataset.first) fs.dataset.first = ok ? 'right' : 'wrong';
