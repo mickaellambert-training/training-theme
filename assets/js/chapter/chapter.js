@@ -70,7 +70,7 @@ const inline = (text) => {
   let s = escapeHtml(text).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-       .replace(/\[([^\]]+)\]\(((?:https?:\/\/|images\/|files\/)[^)\s]+)\)/g, (_, label, href) => `<a href="${asset(href)}">${label}</a>`);
+       .replace(/\[([^\]]+)\]\(((?:https?:\/\/|images\/|files\/|\/|\.\.\/|#)[^)\s]*)\)/g, (_, label, href) => `<a href="${/^(images|files)\//.test(href) ? asset(href) : href}">${label}</a>`);
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
 };
 
