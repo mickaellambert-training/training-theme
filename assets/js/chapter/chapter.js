@@ -124,7 +124,8 @@ function codeBox(code, { lang = '', file = '', highlight = '', html = null, term
     if (terminal) {
       const raw = rawLines[i] ?? '';
       const cls = raw.startsWith(prompt) ? 'prompt-line' : 'output';
-      const inner = raw.startsWith(prompt) ? `<span class="prompt">${escapeHtml(prompt)}</span>${escapeHtml(raw.slice(1))}` : escapeHtml(raw);
+      // The prompt (and its space) cannot be selected: copying one line by hand gives only the command.
+      const inner = raw.startsWith(prompt) ? `<span class="prompt" aria-hidden="true">${escapeHtml(prompt)} </span>${escapeHtml(raw.slice(1).replace(/^ /, ''))}` : escapeHtml(raw);
       return `<span class="line ${cls}">${inner}</span>`;
     }
     return `<span class="line${hl.has(i + 1) ? ' is-hl' : ''}" data-n="${i + 1}">${l || ' '}</span>`;

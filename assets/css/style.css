@@ -147,7 +147,7 @@ body.chapter { margin: 0; background: var(--creme); color: var(--encre); font-fa
 .ch-code .line { display: block; padding: 0 16px; }
 .ch-code .line::before { content: attr(data-n); display: inline-block; width: 30px; color: var(--code-numero); }
 .ch-code .line.is-hl { background: var(--code-ligne-active); border-left: 3px solid var(--accent); padding-left: 13px; }
-.ch-code--terminal .prompt { color: var(--jaune); }
+.ch-code--terminal .prompt { color: var(--jaune); -webkit-user-select: none; user-select: none; }
 .ch-code--terminal .output { color: var(--code-commentaire); }
 .ch-code--terminal .line::before { content: none; }
 
