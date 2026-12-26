@@ -1,0 +1,81 @@
+{%- comment -%} Page of a lesson: goals before, recap after, the slots with their supports, then every support. {%- endcomment -%}
+{%- assign lesson = nil -%}{%- assign prev_lesson = nil -%}{%- assign next_lesson = nil -%}
+{%- for x in lessons -%}
+  {%- assign x_iso = x.date | date: "%Y-%m-%d" -%}
+  {%- if x_iso == page.lesson -%}{%- assign lesson = x -%}{%- assign lesson_number = forloop.index -%}
+  {%- elsif lesson == nil -%}{%- assign prev_lesson = x -%}{%- assign prev_number = forloop.index -%}
+  {%- elsif next_lesson == nil -%}{%- assign next_lesson = x -%}{%- assign next_number = forloop.index -%}{%- endif -%}
+{%- endfor -%}
+{%- include agenda/lesson-vars.html lesson=lesson number=lesson_number home=home_url -%}
+{%- assign has_room = false -%}{%- if lesson.room and lesson.room != "" -%}{%- assign has_room = true -%}{%- endif -%}
+{%- capture all_supports -%}{%- include agenda/lesson-supports.html lesson=lesson -%}{%- endcapture -%}{%- assign all_supports = all_supports | strip %}
+<main id="contenu" class="lesson" data-lesson-page="{{ lv_iso }}" data-from="{{ lv_from }}" data-to="{{ lv_to }}" data-home="{{ home_url | relative_url }}"{% if lesson.cancelled %} data-cancelled{% endif %}>
+  <section class="lessons-hero lessons-hero--lesson">
+    <div class="lessons-wrap">
+      <a class="lesson-back" href="{{ home_url | relative_url }}">← Toutes les séances</a>
+      <p class="lessons-hero__when">{{ lv_long }}, {{ lv_time }}</p>
+      <h1>{{ lv_title }}</h1>
+      {% capture where %}{{ lv_mods }}{% if lv_mods != "" and has_room %}, {% endif %}{% if has_room %}{{ lesson.room }}{% endif %}{% endcapture %}
+      {% if where != "" %}<p class="lessons-hero__where">{{ where }}</p>{% endif %}
+      {% if lesson.cancelled %}<p class="lessons-hero__note"><b>Cette séance est annulée.</b></p>
+      {% elsif lv_moved %}<p class="lessons-hero__note">Séance déplacée : elle était prévue le {{ lv_moved }}.</p>{% endif %}
+      {% if lv_badges != "" %}<p class="lessons-hero__note">{{ lv_badges }}</p>{% endif %}
+    </div>
+  </section>
+
+  <div class="lessons-wrap lessons-body">
+    <div class="lesson-sections" data-sections>
+      {% unless lesson.cancelled %}
+      {% if lesson.goals and lesson.goals.size > 0 %}
+      <section data-goals>
+        <h2>Ce que tu sauras faire</h2>
+        <ul class="lesson-points">{% for g in lesson.goals %}<li>{{ g | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+      {% if lesson.recap and lesson.recap.size > 0 %}
+      <section data-recap hidden>
+        <h2>Ce qu'il faut retenir</h2>
+        <ul class="lesson-points">{% for r in lesson.recap %}<li>{{ r | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+      {% if lesson.slots and lesson.slots.size > 0 %}
+      <section data-program>
+        <h2>Le déroulé</h2>
+        <p class="lesson-hint" data-hint hidden></p>
+        {% if all_supports != "" %}<p class="lesson-hint" data-supports-notice>Les supports s'affichent ici le jour de la séance.</p>{% endif %}
+        <div class="lesson-program">
+          <ol class="lesson-slots">
+            {% for slot in lesson.slots %}{% include agenda/lesson-slot.html slot=slot index=forloop.index0 %}{% endfor %}
+          </ol>
+          <div class="lesson-panel" data-panel role="region" aria-label="Détail du moment choisi" hidden></div>
+        </div>
+        <p class="visually-hidden" role="status" data-slot-status></p>
+      </section>
+      {% endif %}
+      {% if all_supports != "" %}
+      <section data-supports hidden>
+        <h2>Tous les supports de la séance</h2>
+        <ul class="lesson-supports">{{ all_supports }}</ul>
+      </section>
+      {% endif %}
+      {% endunless %}
+    </div>
+
+    <nav class="lesson-nav" aria-label="Séances voisines">
+      {% if prev_lesson %}{% include agenda/lesson-vars.html lesson=prev_lesson number=prev_number home=home_url %}<a href="{{ lv_url }}"><span aria-hidden="true">← </span><span class="visually-hidden">Séance précédente : </span>{{ lv_short }}</a>{% endif %}
+      {% if next_lesson %}{% include agenda/lesson-vars.html lesson=next_lesson number=next_number home=home_url %}<a class="lesson-nav__next" href="{{ lv_url }}"><span class="visually-hidden">Séance suivante : </span>{{ lv_short }}<span aria-hidden="true"> →</span></a>{% endif %}
+    </nav>
+  </div>
+
+  <dialog class="lesson-sheet" data-sheet aria-labelledby="lesson-sheet-title">
+    <div class="lesson-sheet__head" data-sheet-head>
+      <span data-sheet-label></span>
+      <button type="button" data-sheet-close aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="lesson-sheet__body" data-sheet-body tabindex="-1"></div>
+    <div class="lesson-sheet__nav">
+      <button type="button" data-sheet-prev>← Précédent</button>
+      <button type="button" data-sheet-next>Suivant →</button>
+    </div>
+  </dialog>
+</main>

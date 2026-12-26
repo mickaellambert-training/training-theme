@@ -2,6 +2,7 @@
   Agenda d'une session : page.session désigne un fichier _data/sessions/<session>.yml du site.
   Tout le HTML est généré ici (lisible sans JavaScript) ; assets/js/agenda.js ajoute la navigation, le filtre,
   la ligne « maintenant », la modale et la vue jour sur téléphone.
+  view: lessons dans le fichier de session affiche la vue par séances (agenda/lessons.html) à la place de la semaine.
 {%- endcomment -%}
 {%- if site.github.build_revision -%}{%- assign version = site.github.build_revision -%}{%- else -%}{%- assign version = site.time | date: '%s' -%}{%- endif -%}
 {%- assign s = site.data.sessions[page.session] -%}
@@ -29,8 +30,16 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
   <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: version | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/agenda.css?v=' | append: version | relative_url }}">
+  {%- if s.view == "lessons" %}
+  <link rel="stylesheet" href="{{ '/assets/css/agenda-lessons.css?v=' | append: version | relative_url }}">
+  <script src="{{ '/assets/js/agenda-lessons.js?v=' | append: version | relative_url }}" defer></script>
+  {%- else %}
   <script src="{{ '/assets/js/agenda.js?v=' | append: version | relative_url }}" defer></script>
+  {%- endif %}
 </head>
+{% if s.view == "lessons" -%}
+{%- include agenda/lessons.html -%}
+{%- else -%}
 <body class="chapter is-agenda">
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <header class="chapter-header">
@@ -213,4 +222,5 @@
 
   <footer class="chapter-footer">Mickaël Lambert</footer>
 </body>
+{%- endif %}
 </html>

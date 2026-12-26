@@ -1,0 +1,20 @@
+{%- comment -%}
+  One support of a lesson, as a row (icon, title, small line). include.link: a slot link. include.where: replaces the small line (time of the slot).
+  include.compact: true for the short version (icon and title) of the session page.
+  The small line: the link's description, or its kind (a chapter adds its duration, a Mentimeter link its code).
+{%- endcomment -%}
+{%- include agenda/link-target.html link=include.link more=true -%}
+{%- case l.kind -%}
+{%- when "chapitre" -%}{%- assign kind_label = "Chapitre" -%}{%- if meta -%}{%- assign kind_label = "Chapitre, " | append: meta -%}{%- endif -%}
+{%- when "projet" -%}{%- assign kind_label = "Projet" -%}
+{%- when "atelier" -%}{%- assign kind_label = "Atelier" -%}
+{%- when "slides" -%}{%- assign kind_label = "Slides" -%}
+{%- when "kit" -%}{%- assign kind_label = "Fichiers à télécharger" -%}
+{%- when "video" -%}{%- assign kind_label = "Vidéo" -%}
+{%- when "teams" -%}{%- assign kind_label = "Visio" -%}
+{%- when "menti" -%}{%- assign kind_label = "Code " | append: l.code -%}
+{%- else -%}{%- assign kind_label = "Lien" -%}
+{%- endcase -%}
+{%- assign small = l.description | default: kind_label -%}
+{%- if include.where -%}{%- assign small = include.where -%}{%- if l.kind == "menti" -%}{%- assign small = small | append: ", " | append: kind_label -%}{%- endif -%}{%- endif -%}
+<a class="lesson-support{% if include.compact %} lesson-support--compact{% endif %}" href="{{ href }}" target="_blank" rel="noopener">{% include agenda/icon.html type=l.kind %}<span class="lesson-support__text"><span class="lesson-support__name">{{ text | default: default_text }}</span>{% unless include.compact %} <span class="lesson-support__meta">{{ small }}</span>{% endunless %}<span class="visually-hidden"> (nouvel onglet)</span></span></a>

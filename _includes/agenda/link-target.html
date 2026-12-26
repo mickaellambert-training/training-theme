@@ -1,0 +1,34 @@
+{%- comment -%}
+  Resolves a slot link (see agenda/link.html for the kinds). Shared by the week view (agenda/link.html) and the lessons view (agenda/support.html).
+  include.link, include.more (true: the plain title of a chapter instead of « Lire « title » »).
+  Assigns href, text (the label, may be nil), default_text, ptitle and meta (the duration of a chapter when include.more is true).
+{%- endcomment -%}
+{%- assign l = include.link -%}
+{%- comment -%} Include variables are shared between calls: reset the optional ones. {%- endcomment -%}
+{%- assign meta = nil -%}{%- assign ptitle = nil -%}{%- assign p = nil -%}
+{%- assign href = l.url -%}
+{%- assign text = l.label -%}
+{%- case l.kind -%}
+{%- when "chapitre" -%}
+  {%- assign p = site.pages | where: "id", l.id | first -%}
+  {%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- endif -%}
+  {%- if include.more -%}{%- assign default_text = ptitle | default: l.id -%}{%- if p.duration -%}{%- assign meta = p.duration | append: "" | replace: "min", " min" | replace: "h", " h " | replace: "  ", " " | strip -%}{%- endif -%}
+  {%- else -%}{%- capture default_text %}Lire « {{ ptitle | default: l.id }} »{% endcapture -%}{%- endif -%}
+{%- when "projet" -%}
+  {%- assign p = site.pages | where: "id", l.id | first -%}
+  {%- if p -%}{%- assign href = p.url | relative_url -%}{%- assign ptitle = p.title | replace: '*', '' -%}{%- endif -%}
+  {%- if p.step > 0 -%}{%- capture default_text %}Étape {{ p.step }} : {{ ptitle }}{% endcapture -%}{%- else -%}{%- capture default_text %}Ouvrir le projet « {{ ptitle | default: l.id }} »{% endcapture -%}{%- endif -%}
+{%- when "atelier" -%}
+  {%- assign wpath = "/workshops/" | append: l.id | append: "/" -%}
+  {%- assign href = wpath | relative_url -%}
+  {%- assign default_text = "Ouvrir l'atelier" -%}
+{%- when "slides" -%}{%- assign default_text = "Voir les slides" -%}
+{%- when "kit" -%}{%- assign default_text = "Télécharger le kit" -%}
+{%- when "video" -%}{%- assign default_text = "Voir la vidéo" -%}
+{%- when "teams" -%}{%- assign default_text = "Rejoindre la réunion Teams" -%}
+{%- when "menti" -%}
+  {%- assign href = "https://www.menti.com/" -%}
+  {%- assign default_text = "Répondre sur Mentimeter" -%}
+{%- else -%}{%- assign default_text = "Ouvrir le lien" -%}
+{%- endcase -%}
+{%- if l.anchor and href -%}{%- assign href = href | append: '#' | append: l.anchor -%}{%- endif -%}

@@ -1,0 +1,21 @@
+{%- comment -%}
+  Lessons view (view: lessons in the session file): courses spread over several months.
+  The same layout renders the session page (agenda/lessons-home.html) and, when the page has a lesson key (a date), the page of a lesson
+  (agenda/lesson.html). The site creates one page per lesson: see « Lessons view » in the README.
+  Everything is in the HTML; assets/js/agenda-lessons.js compares the date in Paris and shows what must be shown.
+{%- endcomment -%}
+{%- assign lessons = s.lessons | sort: "date" -%}
+{%- assign home_url = page.session_url | default: page.url -%}
+{%- assign organisation = "" -%}{%- for f in s.facts -%}{%- if f.label == "Organisme" -%}{%- assign organisation = f.value -%}{%- endif -%}{%- endfor %}
+<body class="chapter is-agenda is-lessons lessons--{{ s.color | default: 'blue' }}">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="chapter-header">
+    <div class="chapter-header__inner">
+      <a class="chapter-brand" href="{{ home_url | relative_url }}" aria-label="{{ plain_title }}, toutes les séances"><span class="chapter-brand__mark">m<span>/</span>l</span></a>
+      <span class="lessons-header__title">{{ plain_title }}</span>
+      {% if organisation != "" %}<span class="lessons-header__school">{{ organisation }}</span>{% endif %}
+    </div>
+  </header>
+  {% if page.lesson %}{% include agenda/lesson.html %}{% else %}{% include agenda/lessons-home.html %}{% endif %}
+  <footer class="chapter-footer">Mickaël Lambert</footer>
+</body>

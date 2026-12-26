@@ -1,0 +1,18 @@
+{%- comment -%}
+  Every support of a lesson, each one once even if several slots use it (then with the time of each slot).
+  include.lesson, include.compact (short version, for the session page). Outputs <li> elements.
+{%- endcomment -%}
+{%- assign seen = "|" -%}
+{%- for ls_slot in include.lesson.slots -%}{%- for ls_link in ls_slot.links -%}
+  {%- capture ls_key -%}{{ ls_link.kind }}~{{ ls_link.id }}~{{ ls_link.url }}~{{ ls_link.code }}~{{ ls_link.anchor }}|{%- endcapture -%}
+  {%- assign ls_find = "|" | append: ls_key -%}
+  {%- if seen contains ls_find -%}{%- continue -%}{%- endif -%}
+  {%- assign seen = seen | append: ls_key -%}
+  {%- assign ls_times = "" -%}{%- assign ls_count = 0 -%}
+  {%- for o_slot in include.lesson.slots -%}{%- for o_link in o_slot.links -%}
+    {%- capture o_key -%}{{ o_link.kind }}~{{ o_link.id }}~{{ o_link.url }}~{{ o_link.code }}~{{ o_link.anchor }}|{%- endcapture -%}
+    {%- if o_key == ls_key -%}{%- unless ls_times == "" -%}{%- assign ls_times = ls_times | append: ", " -%}{%- endunless -%}{%- assign o_time = o_slot.start | replace: ":00", "h" | replace: ":", "h" -%}{%- assign ls_times = ls_times | append: o_time -%}{%- assign ls_count = ls_count | plus: 1 -%}{%- endif -%}
+  {%- endfor -%}{%- endfor -%}
+  {%- if ls_count == 1 -%}{%- assign ls_times = ls_times | append: ", " | append: ls_slot.title -%}{%- endif %}
+<li>{% include agenda/support.html link=ls_link where=ls_times compact=include.compact %}</li>
+{%- endfor -%}{%- endfor -%}
