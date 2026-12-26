@@ -11,7 +11,7 @@
   // ?now=2027-01-07T14:40 simulates a date, only on a local server or on a branch preview (<branch>.<project>.pages.dev), never in production.
   const canSimulate = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /^[^.]+\.[^.]+\.pages\.dev$/.test(location.hostname);
   const asked = new URLSearchParams(location.search).get('now') || '';
-  const simulated = canSimulate && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(asked) ? asked : null;
+  let simulated = canSimulate && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(asked) ? asked : null;
   const paris = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
@@ -30,9 +30,12 @@
   };
   const show = (el, visible) => { if (el) el.hidden = !visible; };
   // Runs render now, then again when what it depends on changes (a new slot, midnight…). The page can stay open all day.
+  let refresh = () => {}; // preview only: renders again after the simulated date changed in place
+  let onSlotShown = () => {}; // preview only: the date bar follows the slot shown
   const keepUpToDate = (keyOf, render) => {
     let last = null;
     const tick = () => { const now = readClock(); const key = keyOf(now); if (key !== last) { last = key; render(now); } };
+    refresh = tick;
     tick();
     if (simulated) return;
     setInterval(tick, 20000);
@@ -186,6 +189,7 @@
       sheetBody.scrollTop = 0;
       lesson.querySelector('[data-sheet-prev]').disabled = current === 0;
       lesson.querySelector('[data-sheet-next]').disabled = current === slots.length - 1;
+      onSlotShown(slot);
     }
     function pick(i) {
       if (!slots[i]) return;
@@ -242,13 +246,37 @@
   function addDateBar() {
     const bar = document.createElement('form');
     bar.className = 'lessons-preview';
-    bar.innerHTML = '<label>Aperçu, date simulée <input type="datetime-local" name="now" required></label><button>Voir</button><a>Maintenant</a>';
-    bar.querySelector('input').value = simulated || '';
+    bar.innerHTML = '<label>Aperçu, date simulée <input type="datetime-local" name="now" required></label><button>Voir</button><button type="button" hidden></button><a>Maintenant</a>';
+    const goToSlot = bar.querySelector('[type="button"]');
     bar.querySelector('a').href = location.pathname;
     document.body.append(bar);
-    if (!simulated) return;
-    document.querySelectorAll('a[href]').forEach((a) => {
-      if (!a.closest('.lessons-preview') && a.origin === location.origin && a.pathname.startsWith(root.dataset.home) && !a.hash) a.search = `?now=${simulated}`;
+
+    const showDate = () => {
+      bar.querySelector('input').value = simulated || '';
+      if (!simulated) return;
+      document.querySelectorAll('a[href]').forEach((a) => {
+        if (!a.closest('.lessons-preview') && a.origin === location.origin && a.pathname.startsWith(root.dataset.home) && !a.hash) a.search = `?now=${simulated}`;
+      });
+    };
+    showDate();
+    if (!lesson) return;
+
+    // The slot shown becomes the simulated moment, in place: no date to type, and the page does not jump back to the top.
+    let slotDate = '';
+    onSlotShown = (slot) => {
+      const from = Number(slot.dataset.from);
+      const two = (n) => String(n).padStart(2, '0');
+      slotDate = `${lesson.dataset.lessonPage}T${two(Math.floor(from / 60))}:${two(from % 60)}`;
+      goToSlot.textContent = `Se placer à ${Math.floor(from / 60)}h${from % 60 ? two(from % 60) : ''}`;
+      show(goToSlot, slotDate !== simulated);
+    };
+    goToSlot.addEventListener('click', () => {
+      simulated = slotDate;
+      history.replaceState(null, '', `?now=${simulated}`);
+      showDate();
+      refresh();
+      show(goToSlot, false);
+      bar.querySelector('input').focus({ preventScroll: true });
     });
   }
 })();
