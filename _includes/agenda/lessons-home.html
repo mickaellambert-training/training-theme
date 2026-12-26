@@ -1,0 +1,113 @@
+{%- comment -%} Session page: next lesson, what to prepare, search, past lessons, what comes next. Without JavaScript: the full list of lessons. {%- endcomment -%}
+<main id="contenu" data-lessons-home data-session="{{ page.session }}" data-home="{{ home_url | relative_url }}">
+  <section class="lessons-hero" data-hero="none">
+    <div class="lessons-wrap lessons-hero__inner">
+      <div class="lessons-hero__main">
+        <h1>{{ plain_title }}</h1>
+        {% if s.hook %}<p class="lessons-hero__where" data-hook>{{ s.hook }}</p>{% endif %}
+        <p class="lessons-hero__where" data-over hidden>C'était la dernière séance. Tout ce qu'on a fait reste accessible ici.</p>
+      </div>
+    </div>
+  </section>
+  {% for lesson in lessons %}
+  {% if lesson.cancelled %}{% continue %}{% endif %}
+  {% include agenda/lesson-vars.html lesson=lesson number=forloop.index home=home_url %}
+  <section class="lessons-hero" data-hero="{{ lv_iso }}" data-start-label="{{ lesson.start | default: '9:00' | replace: ':00', 'h' | replace: ':', 'h' }}" hidden>
+    <div class="lessons-wrap lessons-hero__inner">
+      <div class="lessons-hero__main">
+        <p class="lessons-hero__when" data-when></p>
+        <h1>{{ lv_title }}</h1>
+        <p class="lessons-hero__where">{{ lv_long }}, {{ lv_time }}{% if lesson.room and lesson.room != "" %}<br>{{ lesson.room }}{% endif %}</p>
+        {% if lv_moved %}<p class="lessons-hero__note">Séance déplacée : elle était prévue le {{ lv_moved }}.</p>{% endif %}
+        {% if lv_badges != "" %}<p class="lessons-hero__note">{{ lv_badges }}</p>{% endif %}
+        <p class="lessons-hero__note" data-now hidden><b>En ce moment :</b> <span data-now-title></span></p>
+        {% for slot in lesson.slots %}{% assign a = slot.start | split: ":" %}{% assign b = slot.end | split: ":" %}<span hidden data-moment data-from="{{ a[0] | times: 60 | plus: a[1] }}" data-to="{{ b[0] | times: 60 | plus: b[1] }}">{{ slot.title }}</span>{% endfor %}
+        {% if lesson.slots.size > 0 or lesson.goals.size > 0 %}<a class="lessons-cta" href="{{ lv_url }}" data-cta>Voir le programme</a>{% endif %}
+      </div>
+      {% if lesson.prepare and lesson.prepare.size > 0 %}
+      <div class="lessons-prepare">
+        <h2>À faire avant de venir</h2>
+        <ul>
+          {% for item in lesson.prepare %}
+          <li><label><input type="checkbox" data-todo="{{ item | escape }}"><span>{{ item | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span></label></li>
+          {% endfor %}
+        </ul>
+        <p class="lessons-prepare__note">Tes coches restent sur ton appareil, je ne les vois pas.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="lessons-wrap lessons-body">
+    <div class="lessons-tools" data-tools hidden>
+      <div class="lessons-search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"/></svg>
+        <input type="search" data-search-field aria-label="Retrouver une notion ou un support" placeholder="{{ s.search_hint | default: 'Retrouver une notion ou un support' }}">
+      </div>
+      {% if s.modules.size > 1 %}
+      <div class="lessons-modules" role="group" aria-label="Filtrer par module">
+        <button type="button" data-module="" aria-pressed="true">Tout</button>
+        {% for m in s.modules %}<button type="button" data-module="{{ m.id }}" aria-pressed="false">{{ m.label }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      <p class="visually-hidden" role="status" data-search-status></p>
+    </div>
+
+    <div class="lessons-columns">
+      <section class="lessons-past" data-past hidden>
+        <h2 data-past-title>Ce qu'on a déjà fait</h2>
+        <div data-past-list>
+        {% for lesson in lessons %}
+        {% if lesson.cancelled %}{% continue %}{% endif %}
+        {% include agenda/lesson-vars.html lesson=lesson number=forloop.index home=home_url %}
+        {% capture line %}{{ lv_mods }}{% if lv_mods != "" and lesson.keywords.size > 0 %} : {% endif %}{{ lesson.keywords | join: ", " }}{% endcapture %}
+        {% capture supports %}{% include agenda/lesson-supports.html lesson=lesson compact=true %}{% endcapture %}{% assign supports = supports | strip %}
+        <article class="lessons-row" data-lesson="{{ lv_iso }}" data-from="{{ lv_from }}" data-to="{{ lv_to }}" data-modules="{{ lesson.modules | join: ' ' }}" data-search="{{ lv_title | append: ' ' | append: line | append: ' ' | append: lv_long | escape }} {{ lesson.recap | join: ' ' | escape }} {{ lesson.goals | join: ' ' | escape }} {{ supports | strip_html | strip_newlines | escape }}" hidden>
+          <p class="lessons-date"><span>{{ lv_dow }}</span> <b>{{ lv_day }}</b> <span>{{ lv_month }}</span></p>
+          <div class="lessons-row__main">
+            <h3><a href="{{ lv_url }}">{{ lv_title }}</a></h3>
+            {% if line != "" %}<p class="lessons-row__line">{{ line }}</p>{% endif %}
+            {% if supports != "" %}<ul class="lessons-row__supports">{{ supports }}</ul>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+        </div>
+        <p class="lessons-empty" data-past-empty hidden></p>
+      </section>
+
+      <section class="lessons-next" data-next>
+        <h2 data-next-title>Les séances</h2>
+        <ul data-next-list>
+        {% for lesson in lessons %}
+        {% include agenda/lesson-vars.html lesson=lesson number=forloop.index home=home_url %}
+        <li data-lesson="{{ lv_iso }}" data-from="{{ lv_from }}" data-to="{{ lv_to }}" data-modules="{{ lesson.modules | join: ' ' }}"{% if lesson.cancelled %} data-cancelled{% endif %} data-search="{{ lv_title | escape }} {{ lv_mods | escape }} {{ lesson.keywords | join: ' ' | escape }} {{ lesson.goals | join: ' ' | escape }} {{ lv_long }} {{ lv_badges | strip_html | escape }}">
+          <span class="lessons-next__date">{{ lv_short }}</span>
+          <span class="lessons-next__main">
+            <a href="{{ lv_url }}">{{ lv_title }}</a>
+            {% if lesson.title == nil or lesson.title == "" %}{% if lv_mods != "" %}<span class="lessons-next__line">{{ lv_mods }}</span>{% endif %}{% endif %}
+            {% if lesson.cancelled %}<span class="lesson-badge lesson-badge--soft">Annulée</span>{% elsif lv_moved %}<span class="lesson-badge lesson-badge--soft">Déplacée</span>{% endif %}
+            {{ lv_badges }}
+          </span>
+        </li>
+        {% endfor %}
+        {%- comment -%} Milestones without a lesson that day: a deadline between two lessons, an exam week. {%- endcomment -%}
+        {% for m in s.milestones %}
+        {% assign m_iso = m.date | date: "%Y-%m-%d" %}{% assign attached = false %}
+        {% unless m.until %}{% for lesson in lessons %}{% assign d = lesson.date | date: "%Y-%m-%d" %}{% if d == m_iso %}{% assign attached = true %}{% endif %}{% endfor %}{% endunless %}
+        {% if attached %}{% continue %}{% endif %}
+        {% include agenda/lesson-vars.html lesson=m number=0 home=home_url %}{% assign from_short = lv_short %}{% assign last_iso = lv_iso %}
+        {% if m.until %}{% assign last_iso = m.until | date: "%Y-%m-%d" %}{% assign ud = m.until | date: "%-d" %}{% assign um = m.until | date: "%-m" | minus: 1 %}{% capture from_short %}{{ lv_day_text }}{% if lv_m != um %} {{ lv_month }}{% endif %} au {{ ud }} {{ lv_months_short[um] }}{% endcapture %}{% endif %}
+        {% assign m_to = 1440 %}{% if m.time %}{% assign mt = m.time | split: ":" %}{% assign m_to = mt[0] | times: 60 | plus: mt[1] %}{% endif %}
+        <li data-milestone="{{ lv_iso }}" data-last="{{ last_iso }}" data-to="{{ m_to }}" data-modules="{{ m.modules | join: ' ' }}" data-search="{{ m.label | escape }}">
+          <span class="lessons-next__date">{{ from_short }}</span>
+          <span class="lessons-next__main"><span class="lesson-badge">{% if m.url %}<a href="{{ m.url }}" target="_blank" rel="noopener">{{ m.label }}<span class="visually-hidden"> (nouvel onglet)</span></a>{% else %}{{ m.label }}{% endif %}{% if m.time %}, avant {{ m.time | replace: ":00", "h" | replace: ":", "h" }}{% endif %}</span></span>
+        </li>
+        {% endfor %}
+        </ul>
+        <p class="lessons-next__none" data-next-none hidden>Rien à venir sur ce sujet.</p>
+        <button type="button" class="lessons-more" data-more aria-expanded="false" hidden></button>
+      </section>
+    </div>
+  </div>
+</main>

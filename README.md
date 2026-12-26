@@ -158,6 +158,36 @@ All the new fields are optional: a slot without them shows as before.
     - { kind: chapitre, id: js-fetch }
 ```
 
+## Lessons view
+
+For a course spread over several months, a session file with `view: lessons` replaces the week grid (`weeks`) with one page for the session and one page per lesson. Without that key, nothing changes. Files: `_includes/agenda/lessons.html` and `lesson*.html`, `assets/css/agenda-lessons.css`, `assets/js/agenda-lessons.js`.
+
+The site must create the lesson pages (`layout: agenda`, `session`, `session_url`, `lesson: YYYY-MM-DD`): the `chapters` repository does it with `_plugins/lesson_pages.rb`, which also redirects the old address of a moved lesson.
+
+| Session key | Content |
+| --- | --- |
+| `code`, `title`, `hook`, `facts` | As in the week view. The fact labelled « Organisme » shows in the header. |
+| `color` | Band colour: `blue` (default), `amber`, `green`, `coral`. |
+| `search_hint` | Placeholder of the search field (optional). |
+| `modules` | List of `{ id, label }`. The filter shows from two modules. |
+| `milestones` | List of `{ date, label }`, plus optional `until` (last day), `time` (« avant 23h59 »), `url`, `modules`. On the date of a lesson, it shows with that lesson; otherwise on its own line in « La suite ». |
+| `lessons` | See below, one per day, in date order. |
+
+| Lesson key | Shown as |
+| --- | --- |
+| `date`, `start`, `end` | Required (`start` and `end` between quotes). |
+| `room`, `modules`, `title`, `keywords` | Room, module ids, title (« Séance N » without one), words for the search and the list. |
+| `prepare` | « À faire avant de venir », on the session page: a list of Markdown items with boxes kept on the learner's device. Its links are never hidden. |
+| `goals` | « Ce que tu sauras faire », until the end of the lesson. |
+| `recap` | « Ce qu'il faut retenir », once the lesson is over. |
+| `slots` | Same slots as in the week view (see [Agenda slots](#agenda-slots)). `todo` is titled « À toi de jouer »; a link takes an optional `description`, its small line. |
+| `moved_from` | Previous date (or a list): shows « Séance déplacée », and the old link still works. |
+| `cancelled: true` | Announced as cancelled, without program. |
+
+An empty or missing key shows nothing. Before the day of the lesson, the program is visible, the instructions and links of the slots are hidden, with a message; from midnight that day (Paris time), everything is open for good. The browser does it: **hidden links are still in the source of the page**, so never write an exam subject in advance.
+
+`?now=2027-01-07T14:40` simulates a date on a local server and on a branch preview (`<branch>.<project>.pages.dev`), with a bar to change it. It does nothing in production.
+
 ## Deploy
 
 The `chapters` repository is built by Cloudflare Pages (`bundle exec jekyll build`, output `_site`) on every push to `main`; a `draft/<id>` branch gets its own protected preview. A theme change does not rebuild the site: push a commit (even empty) to `chapters`.

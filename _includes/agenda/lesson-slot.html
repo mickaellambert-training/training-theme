@@ -1,0 +1,41 @@
+{%- comment -%}
+  One slot of a lesson: a button, then its detail (moved to the side panel or the phone sheet by the script, shown in place without it).
+  Same fields as in the week view. Instructions and links stay hidden until the day of the lesson; the description is always visible.
+{%- endcomment -%}
+{%- assign slot = include.slot -%}
+{%- assign a = slot.start | split: ":" -%}{%- assign b = slot.end | split: ":" -%}
+{%- assign a_min = a[0] | times: 60 | plus: a[1] -%}{%- assign b_min = b[0] | times: 60 | plus: b[1] -%}{%- assign len = b_min | minus: a_min -%}
+{%- assign start_label = slot.start | replace: ":00", "h" | replace: ":", "h" -%}
+{%- assign len_h = len | divided_by: 60 -%}{%- assign len_m = len | modulo: 60 -%}
+{%- capture duration -%}{%- if len_h > 0 -%}{{ len_h }} h{% if len_m > 0 %} {% if len_m < 10 %}0{% endif %}{{ len_m }}{% endif %}{%- else -%}{{ len_m }} min{%- endif -%}{%- endcapture -%}
+{%- include agenda/type-label.html type=slot.type -%}
+{%- assign has_steps = false -%}
+{%- if slot.before or slot.todo or slot.done or slot.read or slot.optional or slot.questions -%}{%- assign has_steps = true -%}{%- endif -%}
+<li class="lesson-slot">
+  <button type="button" class="lesson-slot__btn agenda-type--{{ slot.type }}" style="--len: {{ len }}" data-slot data-type="{{ slot.type }}" data-from="{{ a_min }}" data-to="{{ b_min }}" data-label="{{ type_label }}, {{ start_label }}" data-duration="{{ duration }}" aria-pressed="false">
+    <span class="lesson-slot__start">{{ start_label }}</span>
+    {% include agenda/icon.html type=slot.type %}
+    <span class="lesson-slot__main"><span class="visually-hidden">{{ type_label }} : </span><span class="lesson-slot__title">{{ slot.title }}</span> <span class="lesson-badge" data-now-badge hidden>En cours</span>
+      {% if slot.links.size > 0 %}<span class="lesson-slot__count" data-open-only hidden>{{ slot.links.size }} support{% if slot.links.size > 1 %}s{% endif %}</span>{% endif %}
+    </span>
+    <span class="lesson-slot__duration">{{ duration }}</span>
+  </button>
+  <div class="lesson-detail" data-detail>
+    <h3 class="lesson-detail__title">{{ slot.title }}</h3>
+    {% if slot.description %}<div class="lesson-detail__desc">{{ slot.description | markdownify }}</div>{% endif %}
+    {% if has_steps or slot.links.size > 0 %}
+    <div data-open-only hidden>
+      {% if slot.before %}{% include agenda/rubric.html label="Avant de commencer" value=slot.before %}{% endif %}
+      {% if slot.todo %}{% assign todo_first = slot.todo | jsonify | slice: 0 %}
+      <p class="agenda-dialog__label">À toi de jouer</p>
+      {% if todo_first == "[" %}<ol class="agenda-dialog__list">{% for t in slot.todo %}<li>{{ t | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ol>{% else %}<div class="agenda-dialog__md">{{ slot.todo | markdownify }}</div>{% endif %}{% endif %}
+      {% if slot.done %}{% include agenda/rubric.html label="Tu as fini quand" value=slot.done class="agenda-dialog__done" %}{% endif %}
+      {% if slot.read %}{% include agenda/rubric.html label="À lire" value=slot.read %}{% endif %}
+      {% if slot.optional %}{% include agenda/rubric.html label="Si tu as le temps" value=slot.optional %}{% endif %}
+      {% if slot.questions %}{% include agenda/rubric.html label="Les questions" value=slot.questions %}{% endif %}
+      {% if slot.links.size > 0 %}<p class="agenda-dialog__label">Pour ce moment</p><ul class="lesson-detail__supports">{% for sl in slot.links %}<li>{% include agenda/support.html link=sl %}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <p class="lesson-detail__locked" data-locked>{% if slot.links.size > 0 %}Les supports de ce moment arrivent le jour de la séance.{% else %}Les consignes de ce moment arrivent le jour de la séance.{% endif %}</p>
+    {% endif %}
+  </div>
+</li>

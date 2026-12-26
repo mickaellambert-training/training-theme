@@ -1,0 +1,41 @@
+{%- comment -%}
+  Prepares a lesson for display. include.lesson, include.number (1, 2, 3…), include.home (URL of the session page).
+  Assigns: lv_iso, lv_long « Jeudi 7 janvier », lv_short « jeu. 7 janv. », lv_dow, lv_day, lv_month, lv_from and lv_to (minutes),
+  lv_time « 9h à 17h », lv_title (« Séance N » without a title), lv_mods (module labels), lv_url, lv_moved (previous date, long), lv_badges (milestones of the day).
+{%- endcomment -%}
+{%- assign lv = include.lesson -%}
+{%- assign lv_dows = "Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi,Dimanche" | split: "," -%}
+{%- assign lv_months = "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre" | split: "," -%}
+{%- assign lv_months_short = "janv.,févr.,mars,avr.,mai,juin,juil.,août,sept.,oct.,nov.,déc." | split: "," -%}
+{%- assign lv_iso = lv.date | date: "%Y-%m-%d" -%}
+{%- assign lv_w = lv.date | date: "%u" | minus: 1 -%}
+{%- assign lv_m = lv.date | date: "%-m" | minus: 1 -%}
+{%- assign lv_day = lv.date | date: "%-d" -%}
+{%- assign lv_day_text = lv_day -%}{%- if lv_day == "1" -%}{%- assign lv_day_text = "1er" -%}{%- endif -%}
+{%- assign lv_dow = lv_dows[lv_w] | downcase | slice: 0, 3 | append: "." -%}
+{%- assign lv_month = lv_months_short[lv_m] -%}
+{%- capture lv_long -%}{{ lv_dows[lv_w] }} {{ lv_day_text }} {{ lv_months[lv_m] }}{%- endcapture -%}
+{%- capture lv_short -%}{{ lv_dow }} {{ lv_day_text }} {{ lv_month }}{%- endcapture -%}
+{%- assign lv_a = lv.start | default: "9:00" | split: ":" -%}{%- assign lv_b = lv.end | default: "17:00" | split: ":" -%}
+{%- assign lv_from = lv_a[0] | times: 60 | plus: lv_a[1] -%}{%- assign lv_to = lv_b[0] | times: 60 | plus: lv_b[1] -%}
+{%- capture lv_time -%}{{ lv.start | default: "9:00" | replace: ":00", "h" | replace: ":", "h" }} à {{ lv.end | default: "17:00" | replace: ":00", "h" | replace: ":", "h" }}{%- endcapture -%}
+{%- assign lv_title = lv.title -%}
+{%- if lv_title == nil or lv_title == "" -%}{%- assign lv_title = "Séance " | append: include.number -%}{%- endif -%}
+{%- assign lv_url = include.home | append: lv_iso | append: "/" | relative_url -%}
+{%- assign lv_mods = "" -%}
+{%- for lv_id in lv.modules -%}{%- for lv_mod in s.modules -%}{%- if lv_mod.id == lv_id -%}
+  {%- unless lv_mods == "" -%}{%- assign lv_mods = lv_mods | append: " et " -%}{%- endunless -%}{%- assign lv_mods = lv_mods | append: lv_mod.label -%}
+{%- endif -%}{%- endfor -%}{%- endfor -%}
+{%- comment -%} moved_from: one date, or a list when a lesson moved several times (the last one is shown). {%- endcomment -%}
+{%- assign lv_moved = nil -%}
+{%- if lv.moved_from -%}
+  {%- assign lv_old = lv.moved_from -%}{%- assign lv_old_json = lv_old | jsonify | slice: 0 -%}{%- if lv_old_json == "[" -%}{%- assign lv_old = lv.moved_from | last -%}{%- endif -%}
+  {%- assign lv_ow = lv_old | date: "%u" | minus: 1 -%}{%- assign lv_om = lv_old | date: "%-m" | minus: 1 -%}{%- assign lv_od = lv_old | date: "%-d" -%}{%- if lv_od == "1" -%}{%- assign lv_od = "1er" -%}{%- endif -%}
+  {%- capture lv_moved -%}{{ lv_dows[lv_ow] | downcase }} {{ lv_od }} {{ lv_months[lv_om] }}{%- endcapture -%}
+{%- endif -%}
+{%- capture lv_badges -%}
+  {%- for lv_ms in s.milestones -%}
+    {%- assign lv_ms_iso = lv_ms.date | date: "%Y-%m-%d" -%}
+    {%- if lv_ms_iso == lv_iso and lv_ms.until == nil %}<span class="lesson-badge">{% if lv_ms.url %}<a href="{{ lv_ms.url }}" target="_blank" rel="noopener">{{ lv_ms.label }}<span class="visually-hidden"> (nouvel onglet)</span></a>{% else %}{{ lv_ms.label }}{% endif %}{% if lv_ms.time %}, avant {{ lv_ms.time | replace: ":00", "h" | replace: ":", "h" }}{% endif %}</span>{% endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
