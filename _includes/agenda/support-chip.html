@@ -1,4 +1,4 @@
-{%- comment -%} What a slot holds, as a small label in the list of slots (icon and kind). Not a link: the whole slot is the button. include.link: a slot link. {%- endcomment -%}
+{%- comment -%} What a slot holds, as a small label in the list of slots (icon and kind). Not a link: the whole slot is the button. include.link: a slot link. A page of this site is a « Guide », any other url a « Lien ». {%- endcomment -%}
 {%- case include.link.kind -%}
 {%- when "chapitre" -%}{%- assign chip = "Chapitre" -%}
 {%- when "projet" -%}{%- assign chip = "Projet" -%}
@@ -8,6 +8,6 @@
 {%- when "video" -%}{%- assign chip = "Vidéo" -%}
 {%- when "teams" -%}{%- assign chip = "Visio" -%}
 {%- when "menti" -%}{%- assign chip = "Vote" -%}
-{%- else -%}{%- assign chip = "Page à suivre" -%}
+{%- else -%}{%- assign chip = "Lien" -%}{%- assign chip_start = include.link.url | slice: 0 -%}{%- if chip_start == "/" -%}{%- assign chip = "Guide" -%}{%- endif -%}
 {%- endcase -%}
-<span class="lesson-chip">{% include agenda/icon.html type=include.link.kind %}{{ chip }}</span>
+<span class="lesson-chip">{% if chip == "Guide" %}{% include agenda/icon.html type="chapitre" %}{% else %}{% include agenda/icon.html type=include.link.kind %}{% endif %}{{ chip }}</span>

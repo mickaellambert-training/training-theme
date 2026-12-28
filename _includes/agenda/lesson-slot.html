@@ -19,7 +19,7 @@
       {% if slot.links.size > 0 %}<span class="lesson-slot__chips" data-open-only hidden>{% for sl in slot.links %}{% include agenda/support-chip.html link=sl %} {% endfor %}</span>{% endif %}
     </span>
     <span class="lesson-slot__duration">{{ duration }}</span>
-    <svg class="lesson-slot__more" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    {% if slot.description or slot.links.size > 0 or has_steps %}<svg class="lesson-slot__more" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>{% else %}<span class="lesson-slot__more"></span>{% endif %}
   </button>
   <div class="lesson-detail" data-detail>
     <h3 class="lesson-detail__title">{{ slot.title }}</h3>
