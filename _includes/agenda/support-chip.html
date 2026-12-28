@@ -1,0 +1,13 @@
+{%- comment -%} What a slot holds, as a small label in the list of slots (icon and kind). Not a link: the whole slot is the button. include.link: a slot link. {%- endcomment -%}
+{%- case include.link.kind -%}
+{%- when "chapitre" -%}{%- assign chip = "Chapitre" -%}
+{%- when "projet" -%}{%- assign chip = "Projet" -%}
+{%- when "atelier" -%}{%- assign chip = "Atelier" -%}
+{%- when "slides" -%}{%- assign chip = "Slides" -%}
+{%- when "kit" -%}{%- assign chip = "Fichiers" -%}
+{%- when "video" -%}{%- assign chip = "Vidéo" -%}
+{%- when "teams" -%}{%- assign chip = "Visio" -%}
+{%- when "menti" -%}{%- assign chip = "Vote" -%}
+{%- else -%}{%- assign chip = "Page à suivre" -%}
+{%- endcase -%}
+<span class="lesson-chip">{% include agenda/icon.html type=include.link.kind %}{{ chip }}</span>
