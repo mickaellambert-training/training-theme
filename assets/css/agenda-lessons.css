@@ -102,8 +102,8 @@
 .lesson-slot__btn.agenda-type--evaluation .lesson-badge { background: var(--creme); color: var(--encre); }
 .lesson-slot__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
 .lesson-slot__chips[hidden] { display: none; }
-.lesson-chip { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 9px; border-radius: 999px; background: #FFFFFF; color: var(--encre); font-size: 15px; font-weight: 500; line-height: 1.5; white-space: nowrap; }
-.chapter .lesson-slot__btn .lesson-chip svg { width: 15px; height: 15px; margin: 0; color: var(--orange-texte); }
+.lesson-chip { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 9px; border-radius: 999px; background: rgba(31, 42, 68, .13); color: var(--encre); font-size: 15px; font-weight: 500; line-height: 1.5; white-space: nowrap; }
+.chapter .lesson-slot__btn .lesson-chip svg { width: 15px; height: 15px; margin: 0; }
 .lesson-slot__duration { flex: none; font-size: 15px; }
 .chapter .lesson-slot__btn .lesson-slot__more { flex: none; width: 18px; height: 18px; margin: 3px -4px 0 0; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .lesson-slot__btn:hover .lesson-slot__more { transform: translateX(3px); }

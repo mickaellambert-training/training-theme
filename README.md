@@ -184,7 +184,7 @@ The site must create the lesson pages (`layout: agenda`, `session`, `session_url
 | `moved_from` | Previous date (or a list): shows « Séance déplacée », and the old link still works. |
 | `cancelled: true` | Announced as cancelled, without program. |
 
-In the list of slots, each link shows as a small label with its icon (Slides, Guide, Fichiers…), only once the supports are open. An arrow marks the slots that have something to read. The label is not a link: the whole slot is the button.
+In the list of slots, each link shows as a small label with its icon (Slides, Fichiers, Chapitre…; for a `url`, write it yourself with `chip: Atelier`), only once the supports are open. An arrow marks the slots that have something to read. The label is not a link: the whole slot is the button.
 
 An empty or missing key shows nothing. Before the day of the lesson, the program is visible, the instructions and links of the slots are hidden, with a message; from midnight that day (Paris time), everything is open for good. The browser does it: **hidden links are still in the source of the page**, so never write an exam subject in advance.
 
