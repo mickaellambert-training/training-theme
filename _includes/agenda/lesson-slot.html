@@ -16,9 +16,10 @@
     <span class="lesson-slot__start">{{ start_label }}</span>
     {% include agenda/icon.html type=slot.type %}
     <span class="lesson-slot__main"><span class="visually-hidden">{{ type_label }} : </span><span class="lesson-slot__title">{{ slot.title }}</span> <span class="lesson-badge" data-now-badge hidden>En cours</span>
-      {% if slot.links.size > 0 %}<span class="lesson-slot__count" data-open-only hidden>{{ slot.links.size }} support{% if slot.links.size > 1 %}s{% endif %}</span>{% endif %}
+      {% if slot.links.size > 0 %}<span class="lesson-slot__chips" data-open-only hidden>{% for sl in slot.links %}{% include agenda/support-chip.html link=sl %} {% endfor %}</span>{% endif %}
     </span>
     <span class="lesson-slot__duration">{{ duration }}</span>
+    {% if slot.description or slot.links.size > 0 or has_steps %}<svg class="lesson-slot__more" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>{% else %}<span class="lesson-slot__more"></span>{% endif %}
   </button>
   <div class="lesson-detail" data-detail>
     <h3 class="lesson-detail__title">{{ slot.title }}</h3>
